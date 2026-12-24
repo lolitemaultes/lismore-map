@@ -17,6 +17,8 @@ ART.t26_24_con=(g,W,H,r,s)=>{ g.fillStyle='#d9d2da'; g.fillRect(0,0,W,H); mark(g
 ART.t26_24_mas=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); g.letterSpacing=H*.17+'px'; T(g,': MASONIC  TEMPLE :',W/2,H*.52,H*.86,'#a56a55','"Arial Black",Arial,sans-serif',{fit:W*.97,w:'900'}); };
 // square and compasses
 ART.t26_24_sq=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); g.strokeStyle='#7d4238'; g.lineCap='round'; g.lineWidth=W*.11; g.beginPath(); g.moveTo(W*.18,H*.88); g.lineTo(W*.5,H*.1); g.lineTo(W*.82,H*.88); g.stroke(); g.lineWidth=W*.09; g.beginPath(); g.moveTo(W*.08,H*.5); g.lineTo(W*.5,H*.82); g.lineTo(W*.92,H*.5); g.stroke(); };
+ART.t26_24_sqb=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); g.strokeStyle='#4a5688'; g.lineCap='round'; g.lineWidth=W*.11; g.beginPath(); g.moveTo(W*.18,H*.88); g.lineTo(W*.5,H*.1); g.lineTo(W*.82,H*.88); g.stroke(); g.lineWidth=W*.09; g.beginPath(); g.moveTo(W*.08,H*.5); g.lineTo(W*.5,H*.82); g.lineTo(W*.92,H*.5); g.stroke(); };
+ART.t26_24_local=(g,W,H)=>{ g.fillStyle='#2e3350'; g.fillRect(0,0,W,H); g.fillStyle='#46406c'; g.fillRect(W*.55,0,W*.45,H*.5); T(g,'Support',W*.5,H*.36,H*.3,'#e9e6f0','"Brush Script MT","Segoe Script",cursive',{fit:W*.8}); T(g,'LOCAL',W*.55,H*.74,H*.34,'#dcdbe6','"Trebuchet MS",Arial,sans-serif',{fit:W*.8}); };
 })(window.L3);
 (function(L){ const {ART}=L.kitParts,T=L.T2624;
 ART.t26_24_lib=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); T(g,'Lismore City Library',W/2,H*.5,H*.74,'#eceae4','"Trebuchet MS",Verdana,Arial,sans-serif',{fit:W*.98,w:'500'}); };

@@ -21,7 +21,10 @@
   const say = t => { const e = $('wkSay'); e.textContent = t; e.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { e.hidden = true; }, 1800); };
   const floor = (x, z, y) => { const t = L.tileMap.at(x, z); return t ? t.foot.y(x, z, y) : beside(x, z, y, D.surface(x, z, y)); };
   // where a detailed bridge goes on as the older, narrower one, its footpath runs on at the height of the old roadway instead of ending in the air (`beside`: [x0, z0, x1, z1, half width]; goes when that tile is built)
-  const beside = (x, z, y, low) => { if (low > y - .6) return low; for (const t of L.tileMap.on.values()) for (const b of t.live ? t.spec.buildings : []) for (const q of b.beside || []) { const dx = q[2] - q[0], dz = q[3] - q[1], k = ((x - q[0]) * dx + (z - q[1]) * dz) / (dx * dx + dz * dz); if (k < -.02 || k > 1 || Math.hypot(x - q[0] - dx * k, z - q[1] - dz * k) > q[4]) continue; const h = D.surface(q[0] + dx * k, q[1] + dz * k, y); if (h < y + .6 && h > low) low = h; } return low; };
+  const strips = (x, z, f) => { for (const t of L.tileMap.on.values()) for (const b of t.live ? t.spec.buildings : []) for (const q of b.beside || []) { const dx = q[2] - q[0], dz = q[3] - q[1], k = ((x - q[0]) * dx + (z - q[1]) * dz) / (dx * dx + dz * dz); if (k < -.02 || k > 1 || Math.hypot(x - q[0] - dx * k, z - q[1] - dz * k) > q[4]) continue; f(q[0] + dx * k, q[1] + dz * k); } };
+  const beside = (x, z, y, low) => { if (low <= y - .6) strips(x, z, (a, b) => { const h = D.surface(a, b, y); if (h < y + .6 && h > low) low = h; }); return low; };
+  L.tileMap.onStrip = (x, z) => { let on = false; strips(x, z, () => { on = true; }); return on; };      // the older bridge's lamp posts stand in the wider roadway there
+  L.tileMap.beside = beside;
   const solid = W.solidAt = (x, z) => !!D.solidAt(x, z) && !L.tileMap.cleared(x, z);
   // push out of walls and posts of the detailed tiles (a corner needs a few goes)
   const settle = p => {

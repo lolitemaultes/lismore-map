@@ -236,7 +236,7 @@ body.touch #dvDash { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script>window.L3BUILD = "20261224061945";</script>
+<script>window.L3BUILD = "20261224072313";</script>
 <script>/* js/util.js */
 // Shared helpers: diagnostics, loading packed data, terrain heights, device budget.
 window.L3 = { $: id => document.getElementById(id) };
@@ -1756,6 +1756,7 @@ void main() {
 </script>
 <script src="kit/kit.js?v=4f47a011"></script>
 <script src="kit/art.js?v=ebb616fa"></script>
+<script src="kit/art_24_21.js?v=d63efaca"></script>
 <script src="kit/art_24_23.js?v=fbad4693"></script>
 <script src="kit/art_25_21.js?v=7494668a"></script>
 <script src="kit/art_25_22.js?v=5c5faa08"></script>
@@ -1764,23 +1765,23 @@ void main() {
 <script src="kit/art_25_22_mole_s.js?v=32af069e"></script>
 <script src="kit/art_25_22_mole_w1.js?v=0b9f4ef6"></script>
 <script src="kit/art_25_22_mole_w2.js?v=0484ef58"></script>
-<script src="kit/art_25_24.js?v=35c990aa"></script>
-<script src="kit/art_25_25.js?v=4cc8b833"></script>
-<script src="kit/art_26_22.js?v=5b02bf1e"></script>
+<script src="kit/art_25_24.js?v=524d3349"></script>
+<script src="kit/art_25_25.js?v=6b08969d"></script>
+<script src="kit/art_26_22.js?v=431aeb37"></script>
 <script src="kit/art_26_23_carrington.js?v=ae06f420"></script>
-<script src="kit/art_26_23_eggins.js?v=046cc9eb"></script>
+<script src="kit/art_26_23_eggins.js?v=e9a67593"></script>
 <script src="kit/art_26_23_keen.js?v=6ec53246"></script>
 <script src="kit/art_26_23_keen_e.js?v=7a184237"></script>
 <script src="kit/art_26_23_magellan.js?v=3762da9d"></script>
-<script src="kit/art_26_24.js?v=d65f817c"></script>
-<script src="kit/art_27_22.js?v=2c2d9040"></script>
+<script src="kit/art_26_24.js?v=1e4493bb"></script>
+<script src="kit/art_27_22.js?v=4c3c709c"></script>
 <script src="kit/art_27_23.js?v=f602ebf1"></script>
 <script src="kit/art_27_25.js?v=1d090bb0"></script>
 <script src="kit/art_27_25_brake.js?v=f1f5a176"></script>
 <script src="kit/art_27_25_dawson.js?v=6765538c"></script>
 <script src="kit/art_27_25_shell.js?v=42feee9c"></script>
 <script src="kit/art_27_25_show.js?v=26cb63ce"></script>
-<script src="kit/art_28_23.js?v=2a9eb4d2"></script>
+<script src="kit/art_28_23.js?v=5b78665a"></script>
 <script src="kit/art_bankside.js?v=4594162a"></script>
 <script src="kit/art_carrington_east.js?v=b74afd58"></script>
 <script src="kit/art_corner_row.js?v=7e15f428"></script>
@@ -1796,8 +1797,8 @@ void main() {
 <script src="kit/art_t27_zadoc.js?v=b5bc596a"></script>
 <script src="kit/art_tursa.js?v=06ac4256"></script>
 <script src="kit/builder.js?v=7d352d99"></script>
-<script src="kit/things.js?v=f75f6dcb"></script>
-<script src="kit/tiles.js?v=dddaa643"></script>
+<script src="kit/things.js?v=02944445"></script>
+<script src="kit/tiles.js?v=a58875c1"></script>
 <script>/* js/car.js */
 // The car for the drive view: an original five-door hatchback, 4.26 m long, built here from curves (no outside model).
 // The body is one smooth skin lofted through cross-sections; glass, lamps, grille, seams and trim are drawn on it by the
@@ -2171,14 +2172,15 @@ void main() {
 
   // ------------------------------------------------------------------ what stands in the way ---
   // buildings and walls: a grid of half-metre cells, kept only for the 32 m blocks that have any
-  const solidAt = (x, z) => {
+  const solidAt = (x, z) => !!oldSolid(x, z) && !(L.tileMap && L.tileMap.cleared(x, z));
+  const oldSolid = (x, z) => {
     const S = D.solid, ex = L.EX / 2, ez = L.EZ / 2;
     if (x < -ex + 30 || x > ex - 30 || z < -ez + 30 || z > ez - 30) return 1;      // the edge of the model
     const i = Math.floor((x + ex) * 2), j = Math.floor((z + ez) * 2), b = S.index[(j >> 6) * S.nbx + (i >> 6)];
     if (b < 0) return 0;
     return (S.bits[b * 512 + (j & 63) * 8 + ((i & 63) >> 3)] >> (i & 7)) & 1;
   };
-  D.solidAt = solidAt;
+  D.solidAt = oldSolid;
   const wallNormal = (x, z, out) => {                    // which way is out of the wall: towards the free cells around
     let ax = 0, az = 0;
     for (let ring = 0; ring < 2; ring++) for (let k = 0; k < 12; k++) {
@@ -2292,7 +2294,7 @@ void main() {
   // on (so a car under a bridge stays under it, and one on the deck stays on it). Sealed surfaces win over the terrain
   // they are laid on. Answer in SF.
   const SF = { y: 0, kind: 0 };
-  const surface = (x, z, yRef) => {
+  const oldSurface = (x, z, yRef) => {
     if (Math.abs(x - TG.cx) > TG.half - 8 || Math.abs(z - TG.cz) > TG.half - 8 || TG.ver !== (L.terrainVersion || 0)) rebuild(x, z);
     const n = TG.n, c = clamp(Math.floor((z - TG.cz + TG.half) / TG.cell), 0, n - 1) * n + clamp(Math.floor((x - TG.cx + TG.half) / TG.cell), 0, n - 1), T = TG.tri, lim = yRef + 0.7;
     let road = -1e9, rk = 1, ter = -1e9, low = 1e9, lk = 0;
@@ -2312,9 +2314,16 @@ void main() {
     else { SF.y = L.surfY(x, z); SF.kind = 0; }
     return SF.y;
   };
-  D.surface = (x, z, yRef) => { surface(x, z, yRef === undefined ? 1e9 : yRef); return { y: SF.y, kind: SF.kind }; };
+  const surface = (x, z, yRef) => {
+    const M = L.tileMap, t = M && M.at(x, z);
+    if (t) { SF.y = t.foot.y(x, z, yRef + .15); SF.kind = t.foot.k; return SF.y; }
+    oldSurface(x, z, yRef);
+    if (M && M.beside && yRef < 1e8) { const y = M.beside(x, z, yRef, SF.y); if (y > SF.y) { SF.y = y; SF.kind = 6; } }
+    return SF.y;
+  };
+  D.regrid = () => { TG.cx = 1e9; };                       // the older map's roads or decks changed: sort them again
   D.hits = (x, z) => {                                    // every surface under a point, top first (for checks)
-    surface(x, z, 1e9);
+    oldSurface(x, z, 1e9);
     const n = TG.n, c = clamp(Math.floor((z - TG.cz + TG.half) / TG.cell), 0, n - 1) * n + clamp(Math.floor((x - TG.cx + TG.half) / TG.cell), 0, n - 1), T = TG.tri, out = [];
     for (let q = TG.start[c], e = TG.start[c + 1]; q < e; q++) {
       const t = TG.list[q], o = t * 9, ax = T[o], az = T[o + 2], bx = T[o + 3], bz = T[o + 5], cx = T[o + 6], cz = T[o + 8], d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
@@ -2452,6 +2461,22 @@ void main() {
     S.vz = Math.min(S.vz + (FV / C.m - G) * dt, 4.5); S.y += S.vz * dt;
     S.q += ((MP + C.h * tyreX - 9000 * S.q) / C.Iy) * dt; S.p += ((MR + C.h * tyreY - 30000 * (S.roll - S.gr) - 2600 * S.p) / C.Ix) * dt;
     S.pitch = clamp(S.pitch + S.q * dt, S.gp - 0.22, S.gp + 0.22); S.roll = clamp(S.roll + S.p * dt, S.gr - 0.2, S.gr + 0.2);
+    // ---- walls and rails of the detailed blocks: a part of the car that lies across one from the car's middle is pushed back
+    if (L.tileMap && L.tileMap.on.size) for (let go = 0; go < 3; go++) {
+      const c4 = Math.cos(S.yaw), s4 = Math.sin(S.yaw), foot = S.y - C.h; let deep = 0, ux = 0, uz = 0, at = 0;
+      for (let k = 0; k < OUT.length; k++) {
+        const X = S.x + c4 * OUT[k][0] + s4 * OUT[k][1], Z = S.z + s4 * OUT[k][0] - c4 * OUT[k][1], t = L.tileMap.at(X, Z);
+        if (t) for (const w of t.foot.at(X, Z).w) {
+          if (w[4] > foot + 1.4 || w[5] < foot + .4) continue;
+          const dx = w[2] - w[0], dz = w[3] - w[1], l = Math.hypot(dx, dz); if (l < .02) continue;
+          const nx = -dz / l, nz = dx / l, a = (S.x - w[0]) * nx + (S.z - w[1]) * nz, b = (X - w[0]) * nx + (Z - w[1]) * nz; if (a * b > 0) continue;
+          const f = a / (a - b || 1), along = ((S.x + (X - S.x) * f - w[0]) * dx + (S.z + (Z - S.z) * f - w[1]) * dz) / l; if (along < -.02 || along > l + .02) continue;
+          if (Math.abs(b) > deep) { deep = Math.abs(b); const g = a >= 0 ? 1 : -1; ux = nx * g; uz = nz * g; at = k; }
+        }
+      }
+      if (!deep) break;
+      hitBody(OUT[at][0], OUT[at][1], ux * c4 + uz * s4, ux * s4 - uz * c4, 0.12, 'block wall'); S.x += ux * Math.min(deep + .005, .35); S.z += uz * Math.min(deep + .005, .35);
+    }
     // ---- walls, trunks and poles
     let hits = 0, hx = 0, hy = 0, nx = 0, nz = 0;
     const c2 = Math.cos(S.yaw), s2 = Math.sin(S.yaw);
@@ -2472,21 +2497,26 @@ void main() {
       else if (free(px, pz, pyaw)) { S.x = px; S.z = pz; S.yaw = pyaw; }
       else { S.x = px + nx * 0.12; S.z = pz + nz * 0.12; S.yaw = pyaw; }                // already in it: work out
     }
-    if (OB.start) {
-      const c = OB.cell, ci = Math.floor((S.x + L.EX / 2) / c), cj = Math.floor((S.z + L.EZ / 2) / c), c3 = Math.cos(S.yaw), s3 = Math.sin(S.yaw);
-      for (let j = Math.max(cj - 1, 0); j <= Math.min(cj + 1, OB.nz - 1); j++) for (let i = Math.max(ci - 1, 0); i <= Math.min(ci + 1, OB.nx - 1); i++) {
-        for (let q = OB.start[j * OB.nx + i], e = OB.start[j * OB.nx + i + 1]; q < e; q++) {
-          const dx = OB.x[q] - S.x, dz = OB.z[q] - S.z;
-          if (dx * dx + dz * dz > 9.6) continue;
-          const bx = dx * c3 + dz * s3, by = dx * s3 - dz * c3, qx = clamp(bx, -2.13, 2.09), qy = clamp(by, -0.9, 0.9), ex = bx - qx, ey = by - qy, d = Math.hypot(ex, ey), rad = OB.r[q];
-          if (d >= rad) continue;
+    const post = (PX, PZ, rad) => { const c3 = Math.cos(S.yaw), s3 = Math.sin(S.yaw);
+          const dx = PX - S.x, dz = PZ - S.z;
+          if (dx * dx + dz * dz > 9.6) return;
+          const bx = dx * c3 + dz * s3, by = dx * s3 - dz * c3, qx = clamp(bx, -2.13, 2.09), qy = clamp(by, -0.9, 0.9), ex = bx - qx, ey = by - qy, d = Math.hypot(ex, ey);
+          if (d >= rad) return;
           let ux, uy;
           if (d > 1e-4) { ux = -ex / d; uy = -ey / d; } else { ux = Math.abs(bx) / 2.1 > Math.abs(by) / 0.9 ? -Math.sign(bx) : 0; uy = ux ? 0 : -Math.sign(by); }
           hitBody(qx, qy, ux, uy, 0.1, 'post r=' + rad.toFixed(2));
           const pen = rad - d + 0.005; S.x += (c3 * ux + s3 * uy) * pen; S.z += (s3 * ux - c3 * uy) * pen;
+    };
+    if (OB.start) {
+      const c = OB.cell, ci = Math.floor((S.x + L.EX / 2) / c), cj = Math.floor((S.z + L.EZ / 2) / c);
+      for (let j = Math.max(cj - 1, 0); j <= Math.min(cj + 1, OB.nz - 1); j++) for (let i = Math.max(ci - 1, 0); i <= Math.min(ci + 1, OB.nx - 1); i++) {
+        for (let q = OB.start[j * OB.nx + i], e = OB.start[j * OB.nx + i + 1]; q < e; q++) {
+          if (L.tileMap && (L.tileMap.at(OB.x[q], OB.z[q]) || L.tileMap.onStrip && L.tileMap.onStrip(OB.x[q], OB.z[q]))) continue;                    // the older map's pole or tree is not there any more
+          post(OB.x[q], OB.z[q], OB.r[q]);
         }
       }
     }
+    if (L.tileMap && L.tileMap.on.size) { const seen = new Set(); for (const [ox, oz] of [[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5], [1.8, 1.8], [1.8, -1.8], [-1.8, 1.8], [-1.8, -1.8]]) { const t = L.tileMap.at(S.x + ox, S.z + oz); if (t) for (const q of t.foot.at(S.x + ox, S.z + oz).p) if (!seen.has(q)) { seen.add(q); post(q[0], q[1], q[2]); } } }
     // ---- in the river?
     const cell = L.cellOf(S.x, S.z);
     if (L.river[cell] && S.gy < L.H[cell] - 0.9 && nG) S.wet += dt; else S.wet = 0;
@@ -2776,7 +2806,7 @@ void main() {
     try { $('scene').focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
     L.shadowDirty = true; L.draw();
   };
-  D.surface = (x, z, y) => { if (!D.roads && L.roadMesh) D.roads = bucket(L.roadMesh); if (!D.decks && L.deckMesh) D.decks = bucket(L.deckMesh); surface(x, z, y); return SF.y; };
+  D.surface = (x, z, y) => { if (!D.roads && L.roadMesh) D.roads = bucket(L.roadMesh); if (!D.decks && L.deckMesh) D.decks = bucket(L.deckMesh); oldSurface(x, z, y); return SF.y; };
   D.streetAt = streetAt; D.pos = () => [S.x, S.z, S.yaw];
   D.stop = () => {
     if (!D.on) return;
@@ -2832,7 +2862,7 @@ void main() {
 })(window.L3);
 
 </script>
-<script src="kit/walk.js?v=c4f5e7af"></script>
+<script src="kit/walk.js?v=dc2eb24b"></script>
 <script>/* js/app.js */
 // Boot, camera, flood fill, labels, building details, panel.
 (async function (L) {

@@ -34,7 +34,8 @@
   const clearBase = async (spec, undo, rest) => { const acts = [];
     const c = spec.cut, IP = L.kitParts.inPoly, near = [c[0] - 60, c[1] - 60, c[2] + 60, c[3] + 60], inC = (x, z) => inR(x, z, c), gone = (x, z) => inR(x, z, near) && spec.remove.some(r => IP(x, z, r));
     for (const m of L.bMeshes) { drop(m, near, gone, undo, acts); await rest(); }
-    for (const m of [L.fenceMesh, L.bridgeMesh, L.deckMesh]) if (m && m.geometry.index) { drop(m, c, inC, undo, acts); await rest(); }
+    // the old deck stays: the shader hides it inside the block, and its pieces across the border are what carries you out of the block (taking them away left a hole 2.5 m wide)
+    for (const m of [L.fenceMesh, L.bridgeMesh]) if (m && m.geometry.index) { drop(m, c, inC, undo, acts); await rest(); }
     if (L.streetGroup) L.streetGroup.traverse(o => { if (o.isMesh && !o.isInstancedMesh) drop(o, c, inC, undo, acts); });
     return () => { for (const f of acts) f();
     const seen = new Set();
@@ -48,12 +49,13 @@
 
   // ---- what your feet and shoulders meet inside a tile: ground sheets, ramps, walls, posts and trunks, in 4 m cells
   const CELL = 4, POST = { tree: t => Math.min((t.tr || .14) * 1.15, .5), power: () => .2, lamp: () => .13, bollard: () => .12, post: () => .07, drum: t => t.r || .42, pot: t => t.r || .5, planter: t => Math.min(t.w || 1.9, t.d || 1.9) / 2, wbin: () => .32, binbox: () => .55, postbox: () => .4, booth: () => .55, table: () => .5, hightable: () => .35, mbox: () => .45, sbox: () => .4, kiosk: () => .5 };
+  const KIND = m => /grass|mulch|verge|soil|lawn/.test(m) ? 0 : /gravel/.test(m) ? 2 : /^concrete|^paver|^herring|^brick/.test(m) ? 4 : 1;      // what the car's tyres are on (site/base.html, KIND_GRIP); 6 = a bridge deck
   const footing = spec => {
     const c = spec.cut, w = Math.ceil((c[2] - c[0]) / CELL), h = Math.ceil((c[3] - c[1]) / CELL), G = Array.from({ length: w * h }, () => ({ s: [], w: [], p: [] })), H = spec.height;
     const span = (x0, z0, x1, z1, f) => { const cl = (v, m) => Math.max(0, Math.min(m - 1, v)); if (x1 < c[0] || x0 > c[2] || z1 < c[1] || z0 > c[3]) return; for (let j = cl(Math.floor((z0 - c[1]) / CELL), h); j <= cl(Math.floor((z1 - c[1]) / CELL), h); j++) for (let i = cl(Math.floor((x0 - c[0]) / CELL), w); i <= cl(Math.floor((x1 - c[0]) / CELL), w); i++) f(G[j * w + i]); };
     const level = (x, z) => { const fx = Math.min(H.w - 1.001, Math.max(0, (x - H.x0) / H.s)), fz = Math.min(H.h - 1.001, Math.max(0, (z - H.z0) / H.s)), i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, v = H.v, k = j * H.w + i; return (v[k] * (1 - a) + v[k + 1] * a) * (1 - b) + (v[k + H.w] * (1 - a) + v[k + H.w + 1] * a) * b; };
-    const sheet = (poly, holes, lift) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } const s = { poly, holes, lift }; span(x0, z0, x1, z1, q => q.s.push(s)); };
-    for (const g of spec.ground) sheet(g.poly, g.holes || [], g.lift || 0);
+    const sheet = (poly, holes, lift, m) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } const s = { poly, holes, lift, k: KIND(m) }; span(x0, z0, x1, z1, q => q.s.push(s)); };
+    for (const g of spec.ground) sheet(g.poly, g.holes || [], g.lift || 0, g.m);
     for (const t of spec.things) {
       if (t.k === 'slab' && t.p && t.p.length > 2) {                       // ramps and steps: walkable where they are not steep
         const [a, b, d] = t.p, ux = b[0] - a[0], uy = b[2] - a[2], uz = b[1] - a[1], vx = d[0] - a[0], vy = d[2] - a[2], vz = d[1] - a[1], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz);
@@ -79,12 +81,12 @@
     const inT = (x, z, d) => { let pos = 0, neg = 0; for (let i = 0; i < 6; i += 2) { const j = (i + 2) % 6, ex = d[j] - d[i], ez = d[j + 1] - d[i + 1], c = (ex * (z - d[i + 1]) - ez * (x - d[i])) / (Math.hypot(ex, ez) || 1); if (c > .02) pos = 1; else if (c < -.02) neg = 1; } return !(pos && neg); };      // 2 cm of grace, so no hairline between two pieces lets you through
     const deck = (x, z, yRef, y) => { for (const d of at(x, z).d || []) { const h = d[6] + (x - d[0]) * d[7] + (z - d[1]) * d[8]; if (h > y && h < yRef + .55 && inT(x, z, d)) y = h; } return y; };
     const IP = L.kitParts.inPoly, at = (x, z) => G[Math.max(0, Math.min(h - 1, Math.floor((z - c[1]) / CELL))) * w + Math.max(0, Math.min(w - 1, Math.floor((x - c[0]) / CELL)))];
-    return { at, level, y: (x, z, yRef) => { const y0 = level(x, z); let best = -1; for (const s of at(x, z).s) { const l = typeof s.lift === 'number' ? s.lift : s.lift.y + (x - s.lift.x) * s.lift.gx + (z - s.lift.z) * s.lift.gz; if (l > best && y0 + l < yRef + .55 && IP(x, z, s.poly) && !s.holes.some(o => IP(x, z, o))) best = l; } return deck(x, z, yRef, y0 + Math.max(best, 0)); } };
+    const F = { at, level, k: 0, y: (x, z, yRef) => { const y0 = level(x, z); let best = -1; F.k = 0; for (const s of at(x, z).s) { const l = typeof s.lift === 'number' ? s.lift : s.lift.y + (x - s.lift.x) * s.lift.gx + (z - s.lift.z) * s.lift.gz; if (l > best && y0 + l < yRef + .55 && IP(x, z, s.poly) && !s.holes.some(o => IP(x, z, o))) { best = l; F.k = s.k; } } const g = y0 + Math.max(best, 0), t = deck(x, z, yRef, g); if (t > g) F.k = 6; return t; } }; return F;
   };
 
   // ---- loading and unloading
   const gap = (t, x, z) => Math.hypot(Math.max(t.cut[0] - x, 0, x - t.cut[2]), Math.max(t.cut[1] - z, 0, z - t.cut[3]));
-  const recut = () => { let i = 0; for (const t of T.on.values()) cuts[i++].set(t.cut[0], t.cut[1], t.cut[2], t.cut[3]); for (; i < MAX; i++) cuts[i].copy(none()); };
+  const recut = () => { if (L.drive && L.drive.regrid) L.drive.regrid(); let i = 0; for (const t of T.on.values()) cuts[i++].set(t.cut[0], t.cut[1], t.cut[2], t.cut[3]); for (; i < MAX; i++) cuts[i].copy(none()); };
   const note = s => { const n = L.$('wkMsg'); if (n) { n.textContent = s || ''; n.hidden = !s; } };
   // A tile is built in pieces of 40 m, nearest first, with a pause after each, so the view keeps moving; pieces out of sight are not drawn.
   const P = 40, UNCUT = /^(power|wire|cable|lamp|street|dummy)$/, mid = q => { const a = q.poly || q.line || q.p || (q.walls && q.walls.map(w => w.a)); if (q.x !== undefined) return [q.x, q.z]; if (!a || !a.length || !Array.isArray(a[0])) return null; let x = 0, z = 0; for (const p of a) { x += p[0]; z += p[1]; } return [x / a.length, z / a.length]; };
@@ -114,7 +116,7 @@
     o.onBeforeRender = (r, sc, cam, g, used, gr) => { if (used !== o.material) return; const f = r.info.render.frame, cold = P.filter(t => !live.has(t)); if (f !== pf) { pf = f; ms = mb = 0; } if (cold.length && !T.boot && (ms > 5 || mb > 8)) { g.drawRange.count = 0; T.wait = true; return; } const t0 = performance.now(); own.call(o, r, sc, cam, g, used, gr); if (cold.length) { ms += performance.now() - t0; for (const t of cold) mb += t.mb; } g.drawRange.count = Infinity; }; };
   let stage = null; const quiet = () => {}, prime = (o, far) => { const own = Object.prototype.hasOwnProperty.call(o, 'onBeforeRender') ? o.onBeforeRender : null; if (far) o.onBeforeRender = quiet; const r = L.renderer, g = o.geometry, c = o.frustumCulled, n = g.drawRange.count; if (!stage) { const s = new THREE.Scene(), t = new THREE.WebGLRenderTarget(4, 4); t.texture.encoding = r.outputEncoding; s.fog = L.scene.fog; const lights = L.scene.children.filter(q => q.isLight).map(q => q.clone()); for (const q of lights) s.add(q); stage = { s, t, lights, cam: new THREE.PerspectiveCamera(60, 1, .1, 10) }; stage.cam.layers.enable(1); }
     const info = r.info, keep = Object.assign({}, info.render); info.autoReset = false; const old = r.getRenderTarget(), ic = o.isInstancedMesh ? o.count : 0; o.frustumCulled = false; g.drawRange.count = 3; if (ic) o.count = 1; stage.s.children = stage.lights.concat(o); r.setRenderTarget(stage.t); try { r.render(stage.s, stage.cam); } finally { info.autoReset = true; keep.frame = info.render.frame; Object.assign(info.render, keep); r.setRenderTarget(old); o.frustumCulled = c; g.drawRange.count = n; if (ic) o.count = ic; if (far) { if (own) o.onBeforeRender = own; else delete o.onBeforeRender; } stage.s.children = stage.lights.slice(); } };
-  const mem = navigator.deviceMemory || 0, LIMIT = () => L.light ? 330e6 : mem >= 8 ? 1000e6 : mem >= 4 ? 600e6 : mem ? 330e6 : 700e6;      // what this device may hold of the detailed blocks
+  const mem = navigator.deviceMemory || 0, LIMIT = () => window.__limit || (L.light ? 330e6 : mem >= 8 ? 1000e6 : mem >= 4 ? 600e6 : mem ? 330e6 : 700e6);      // what this device may hold of the detailed blocks
   const fr = new THREE.Frustum();
   // which pieces are drawn: 'eye' for the picture, 'sun' for the shadow map, 'sky' for the light from above
   T.show = (how, x, z, R) => {
@@ -153,11 +155,12 @@
     if (T.trees) T.trees.last = null; T.near.dirty(); recut(); T.sky = null; L.shadowDirty = true; };
   // Behind the loading screen: all descriptions, then the block you start in, then its neighbours, as many as the device can hold.
   T.first = async (x, z, say, only) => {
-    if (!T.ready || !T.list.length) return; let got = 0; const n = T.list.length, list = T.list.slice().sort((a, b) => gap(a, x, z) - gap(b, x, z));
+    if (!T.ready || !T.list.length) return; while (T.busy) await new Promise(f => setTimeout(f, 50)); T.busy = 'start';      // T.update keeps out while the first blocks are fetched: it used to build the start block a second time
+    let got = 0; const n = T.list.length, list = T.list.slice().sort((a, b) => gap(a, x, z) - gap(b, x, z));
     await Promise.all(list.map(t => get(t, () => say('Fetching the detailed streets', ++got / n * .2)).catch(() => {})));      // one that fails is asked for again when it is needed
-    if (only) return; if (L.restBuildings) await Promise.race([L.restBuildings, new Promise(f => setTimeout(f, 30000))]);
+    if (only) { T.busy = null; return; } if (L.restBuildings) await Promise.race([L.restBuildings, new Promise(f => setTimeout(f, 30000))]);
     const want = list.filter((t, i) => i === 0 || !L.light && gap(t, x, z) < 200); T.boot = true; let k = 0;
-    try { for (const t of want) { if (k && T.bytes > LIMIT() * .8) break; T.said = (q, f) => say('Building ' + q.name, .2 + .7 * (k + f) / want.length); await load(t); k++; } } finally { T.boot = false; T.said = null; }
+    try { for (const t of want) { if (T.on.has(t.id)) { k++; continue; } if (k && T.bytes > LIMIT() * .8) break; T.said = (q, f) => say('Building ' + q.name, .2 + .7 * (k + f) / want.length); await load(t); k++; } } finally { T.boot = false; T.said = null; T.busy = null; }
   };
   // Shaders and the pictures near the start are made ready before the screen goes: one look in each direction.
   T.warm = async say => { const c = L.camera, q = c.quaternion.clone(), at = c.position, r = L.renderer, gl = r.getContext(), px = new Uint8Array(4); try { r.compile(L.scene, c); } catch (e) { /* made when first drawn */ }
