@@ -1,0 +1,165 @@
+// Finished tiles on the base map: loads each one's data when you come near, swaps the old ground, buildings, trees and
+// street items inside it for the detailed ones, and puts the old ones back when you leave. Needs the kit (kit/*.js).
+(function (L) {
+  'use strict';
+  const MAX = 12, T = L.tileMap = { list: [], on: new Map(), busy: null, ready: false };
+  // ---- the old ground and roads are not drawn inside a loaded tile
+  for (const k of ['GROUND_FRAG', 'ROAD_FRAG']) {
+    const cut = `for (int i = 0; i < ${MAX}; i++) { vec4 c = l3cuts[i]; if (vWorld.x > c.x && vWorld.x < c.z && vWorld.z > c.y && vWorld.z < c.w) discard; }`;
+    L[k] = L[k].replace('void main() {', `uniform vec4 l3cuts[${MAX}];\nvoid main() {\n` + (k === 'GROUND_FRAG' ? '#ifdef TERRAIN\n' + cut + '\n#endif\n' : cut + '\n'));
+  }
+  const none = () => new THREE.Vector4(1e9, 1e9, -1e9, -1e9), cuts = Array.from({ length: MAX }, none), init = L.initRenderer;
+  L.initRenderer = meta => { init(meta); L.U.l3cuts = { value: cuts }; };
+  const inR = (x, z, c, m = 0) => x > c[0] - m && x < c[2] + m && z > c[1] - m && z < c[3] + m;
+  const isTile = o => { for (; o; o = o.parent) if (o.name && o.name.startsWith('tile ')) return true; return false; };
+  const boxOf = m => { const u = m.userData; if (!u.l3box) { const p = m.geometry.attributes.position, s = m.scale, b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * s.x, z = p.getZ(i) * s.z; if (x < b[0]) b[0] = x; if (z < b[1]) b[1] = z; if (x > b[2]) b[2] = x; if (z > b[3]) b[3] = z; } u.l3box = b; } return u.l3box; };
+  // hide triangles of a base mesh; `undo` remembers what was there
+  const drop = (m, area, test, undo) => {
+    const bb = boxOf(m); if (bb[0] > area[2] || bb[2] < area[0] || bb[1] > area[3] || bb[3] < area[1]) return;
+    const p = m.geometry.attributes.position, ix = m.geometry.index, s = m.scale, keep = [];
+    if (!ix) {
+      for (let i = 0; i < p.count; i += 3) if (test(p.getX(i) * s.x, p.getZ(i) * s.z)) for (let q = 0; q < 3; q++) { keep.push(i + q, p.getX(i + q), p.getY(i + q), p.getZ(i + q)); p.setXYZ(i + q, 0, -99, 0); }
+      if (keep.length) { p.needsUpdate = true; undo.push(() => { for (let k = 0; k < keep.length; k += 4) p.setXYZ(keep[k], keep[k + 1], keep[k + 2], keep[k + 3]); p.needsUpdate = true; }); }
+      return;
+    }
+    const a = ix.array;
+    for (let i = 0; i < a.length; i += 3) {
+      const u = a[i], v = a[i + 1], w = a[i + 2]; if (u === v) continue;
+      if (test((p.getX(u) + p.getX(v) + p.getX(w)) / 3 * s.x, (p.getZ(u) + p.getZ(v) + p.getZ(w)) / 3 * s.z)) { keep.push(i, v, w); a[i + 1] = a[i + 2] = u; }
+    }
+    if (keep.length) { ix.needsUpdate = true; undo.push(() => { for (let k = 0; k < keep.length; k += 3) { a[keep[k] + 1] = keep[k + 1]; a[keep[k] + 2] = keep[k + 2]; } ix.needsUpdate = true; }); }
+  };
+  const clearBase = (spec, undo) => {
+    const c = spec.cut, IP = L.kitParts.inPoly, near = [c[0] - 60, c[1] - 60, c[2] + 60, c[3] + 60], inC = (x, z) => inR(x, z, c), gone = (x, z) => inR(x, z, near) && spec.remove.some(r => IP(x, z, r));
+    for (const m of L.bMeshes) drop(m, near, gone, undo);
+    for (const m of [L.fenceMesh, L.bridgeMesh, L.deckMesh]) if (m && m.geometry.index) drop(m, c, inC, undo);
+    const seen = new Set();
+    L.scene.traverse(o => {
+      if (!o.isInstancedMesh || o === L.carMesh || o.userData.nearCopy || seen.has(o.instanceMatrix) || isTile(o)) return; seen.add(o.instanceMatrix);
+      const a = o.instanceMatrix.array, keep = [];
+      for (let i = 0; i < a.length; i += 16) if (a[i + 13] > -90 && inR(a[i + 12], a[i + 14], c)) { keep.push([i, a.slice(i, i + 16)]); a.fill(0, i, i + 12); a[i + 13] = -99; }
+      if (keep.length) { const at = o.instanceMatrix; at.needsUpdate = true; undo.push(() => { for (const [i, m] of keep) a.set(m, i); at.needsUpdate = true; }); }
+    });
+    if (L.streetGroup) L.streetGroup.traverse(o => { if (o.isMesh && !o.isInstancedMesh) drop(o, c, inC, undo); });
+  };
+
+  // ---- what your feet and shoulders meet inside a tile: ground sheets, ramps, walls, posts and trunks, in 4 m cells
+  const CELL = 4, POST = { tree: t => Math.min((t.tr || .14) * 1.15, .5), power: () => .2, lamp: () => .13, bollard: () => .12, post: () => .07, drum: t => t.r || .42, pot: t => t.r || .5, planter: t => Math.min(t.w || 1.9, t.d || 1.9) / 2, wbin: () => .32, binbox: () => .55, postbox: () => .4, booth: () => .55, table: () => .5, hightable: () => .35, mbox: () => .45, sbox: () => .4, kiosk: () => .5 };
+  const footing = spec => {
+    const c = spec.cut, w = Math.ceil((c[2] - c[0]) / CELL), h = Math.ceil((c[3] - c[1]) / CELL), G = Array.from({ length: w * h }, () => ({ s: [], w: [], p: [] })), H = spec.height;
+    const span = (x0, z0, x1, z1, f) => { const cl = (v, m) => Math.max(0, Math.min(m - 1, v)); if (x1 < c[0] || x0 > c[2] || z1 < c[1] || z0 > c[3]) return; for (let j = cl(Math.floor((z0 - c[1]) / CELL), h); j <= cl(Math.floor((z1 - c[1]) / CELL), h); j++) for (let i = cl(Math.floor((x0 - c[0]) / CELL), w); i <= cl(Math.floor((x1 - c[0]) / CELL), w); i++) f(G[j * w + i]); };
+    const level = (x, z) => { const fx = Math.min(H.w - 1.001, Math.max(0, (x - H.x0) / H.s)), fz = Math.min(H.h - 1.001, Math.max(0, (z - H.z0) / H.s)), i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, v = H.v, k = j * H.w + i; return (v[k] * (1 - a) + v[k + 1] * a) * (1 - b) + (v[k + H.w] * (1 - a) + v[k + H.w + 1] * a) * b; };
+    const sheet = (poly, holes, lift) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } const s = { poly, holes, lift }; span(x0, z0, x1, z1, q => q.s.push(s)); };
+    for (const g of spec.ground) sheet(g.poly, g.holes || [], g.lift || 0);
+    for (const t of spec.things) {
+      if (t.k === 'slab' && t.p && t.p.length > 2) {                       // ramps and steps: walkable where they are not steep
+        const [a, b, d] = t.p, ux = b[0] - a[0], uy = b[2] - a[2], uz = b[1] - a[1], vx = d[0] - a[0], vy = d[2] - a[2], vz = d[1] - a[1], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz);
+        if (l > 1e-6 && Math.abs(ny) / l > .7) sheet(t.p.map(q => [q[0], q[1]]), [], { x: a[0], z: a[1], y: a[2], gx: -nx / ny, gz: -nz / ny });
+      } else if (POST[t.k] && t.x !== undefined) { const r = POST[t.k](t); span(t.x - r - .5, t.z - r - .5, t.x + r + .5, t.z + r + .5, q => q.p.push([t.x, t.z, r])); }
+    }
+    for (const b of spec.buildings) for (const W of b.walls || []) {
+      const top = Array.isArray(W.top) ? Math.max(...W.top.map(q => q[1])) : W.top; if ((W.bot || 0) > 1.7 || top < .5) continue;
+      const a = W.a, e = W.b; span(Math.min(a[0], e[0]) - .5, Math.min(a[1], e[1]) - .5, Math.max(a[0], e[0]) + .5, Math.max(a[1], e[1]) + .5, q => q.w.push([a[0], a[1], e[0], e[1], W.y0 + (W.bot || 0), W.y0 + top]));
+    }
+    const IP = L.kitParts.inPoly, at = (x, z) => G[Math.max(0, Math.min(h - 1, Math.floor((z - c[1]) / CELL))) * w + Math.max(0, Math.min(w - 1, Math.floor((x - c[0]) / CELL)))];
+    return { at, level, y: (x, z, yRef) => { const y0 = level(x, z); let best = -1; for (const s of at(x, z).s) { const l = typeof s.lift === 'number' ? s.lift : s.lift.y + (x - s.lift.x) * s.lift.gx + (z - s.lift.z) * s.lift.gz; if (l > best && y0 + l < yRef + .55 && IP(x, z, s.poly) && !s.holes.some(o => IP(x, z, o))) best = l; } return y0 + Math.max(best, 0); } };
+  };
+
+  // ---- loading and unloading
+  const gap = (t, x, z) => Math.hypot(Math.max(t.cut[0] - x, 0, x - t.cut[2]), Math.max(t.cut[1] - z, 0, z - t.cut[3]));
+  const recut = () => { let i = 0; for (const t of T.on.values()) cuts[i++].set(t.cut[0], t.cut[1], t.cut[2], t.cut[3]); for (; i < MAX; i++) cuts[i].copy(none()); };
+  const note = s => { const n = L.$('wkMsg'); if (n) { n.textContent = s || ''; n.hidden = !s; } };
+  // A tile is built in pieces of 40 m, nearest first, with a pause after each, so the view keeps moving; pieces out of sight are not drawn.
+  const P = 40, UNCUT = /^(power|wire|cable|lamp|street|dummy)$/, mid = q => { const a = q.poly || q.line || q.p || (q.walls && q.walls.map(w => w.a)); if (q.x !== undefined) return [q.x, q.z]; if (!a || !a.length || !Array.isArray(a[0])) return null; let x = 0, z = 0; for (const p of a) { x += p[0]; z += p[1]; } return [x / a.length, z / a.length]; };
+  const piecesOf = spec => {
+    const c = spec.cut, M = new Map(), put = (kind, list, q, m) => { const i = m ? Math.max(0, Math.min(3, Math.floor((m[0] - c[0]) / P))) : 1, j = m ? Math.max(0, Math.min(3, Math.floor((m[1] - c[1]) / P))) : 1, k = m ? kind + i + j : kind + 'all'; let e = M.get(k); if (!e) M.set(k, e = { kind, c: m ? [c[0] + (i + .5) * P, c[1] + (j + .5) * P] : [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2], s: { tile: spec.tile, cut: spec.cut, height: spec.height, buildings: [], ground: [], kerbs: [], lines: [], things: [], remove: [] } }); e.s[list].push(q); };
+    for (const b of spec.buildings) put('b', 'buildings', b, mid(b)); for (const k of ['ground', 'kerbs', 'lines']) for (const q of spec[k]) put('g', k, q, mid(q));
+    for (const t of spec.things) put(t.k === 'tree' || t.k === 'sapling' ? 't' : t.k === 'slab' || t.k === 'course' ? 'g' : UNCUT.test(t.k) ? 'w' : 'o', 'things', t, UNCUT.test(t.k) ? null : mid(t));
+    const out = [], heavy = { b: b => 6 + (b.walls || []).reduce((n, w) => n + 3 + (w.items || []).length, 0), t: () => 60 };       // split heavy pieces, so no single one holds the page up for long
+    for (const e of M.values()) { const list = e.kind === 'b' ? 'buildings' : 'things', f = heavy[e.kind]; if (!f) { out.push(e); continue; } let cur = null, n = 0; for (const q of e.s[list]) { const w = f(q); if (!cur || n + w > 180) { cur = { kind: e.kind, c: e.c, s: Object.assign({}, e.s, { [list]: [] }) }; out.push(cur); n = 0; } cur.s[list].push(q); n += w; } }
+    return out;
+  };
+  const REACH = { b: 1e9, g: 420, w: 260, t: 420, o: 130 }, box = new THREE.Box3(), bb = new THREE.Box3(), mx = new THREE.Matrix4(), v = new THREE.Vector3();
+  const finish = (g, e) => {                                             // where the piece is, and leaves in mixed order so a far crown can be drawn with fewer
+    box.makeEmpty(); g.traverse(o => { if (!o.isMesh) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      if (o.isInstancedMesh) { const a = o.instanceMatrix.array, n = o.count, N = a.length / 16; for (let i = 0; i < n; i += 7) box.expandByPoint(v.set(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14]));
+        const sets = [[a, 16]]; if (o.instanceColor) sets.push([o.instanceColor.array, 3]); for (const k in o.geometry.attributes) { const q = o.geometry.attributes[k]; if (q.isInstancedBufferAttribute) sets.push([q.array, q.itemSize]); }
+        let r = 12345; for (let i = n - 1; i > 0; i--) { r = (r * 1103515245 + 12345) & 0x7fffffff; const j = r % (i + 1); for (const [q, w] of sets) for (let k = 0; k < w; k++) { const t = q[i * w + k]; q[i * w + k] = q[j * w + k]; q[j * w + k] = t; } }
+        o.userData.full = n; (e.leaf = e.leaf || []).push(o); void N;
+      } else box.union(bb.copy(o.geometry.boundingBox)); });
+    const s = box.getBoundingSphere(new THREE.Sphere()); s.radius += 2; e.sphere = s; e.group = g; };
+  const pause = () => new Promise(f => { const c = new MessageChannel(); requestAnimationFrame(() => { c.port1.onmessage = f; c.port2.postMessage(0); }); setTimeout(f, 250); });
+  const fr = new THREE.Frustum();
+  // which pieces are drawn: 'eye' for the picture, 'sun' for the shadow map, 'sky' for the light from above
+  T.show = (how, x, z, R) => {
+    if (how === 'eye') { mx.multiplyMatrices(L.camera.projectionMatrix, L.camera.matrixWorldInverse); fr.setFromProjectionMatrix(mx); }
+    const cam = L.camera.position, far = T.far || 1;
+    for (const t of T.on.values()) for (const e of t.pieces) { if (!e.group) continue; const s = e.sphere, d = how === 'eye' ? Math.max(0, s.center.distanceTo(cam) - s.radius) : Math.max(0, Math.hypot(s.center.x - x, s.center.z - z) - s.radius);
+      e.group.visible = how === 'eye' ? d < REACH[e.kind] * far && fr.intersectsSphere(s) : d < R; if (e.leaf) for (const o of e.leaf) o.count = Math.ceil(o.userData.full * (how !== 'eye' || d < 45 ? 1 : d < 110 ? .7 : .42)); } };
+  // a tile file is a grey picture whose pixels are the letters of its description (tools/packtile.py): read exactly, not through a canvas, which some browsers blur on purpose
+  const unpack = async buf => {
+    const v = new DataView(buf), parts = []; let i = 8, w = 0, h = 0;
+    while (i < buf.byteLength) { const n = v.getUint32(i), k = v.getUint32(i + 4); if (k === 0x49484452) { w = v.getUint32(i + 8); h = v.getUint32(i + 12); } if (k === 0x49444154) parts.push(new Uint8Array(buf, i + 8, n)); i += 12 + n; }
+    if (typeof DecompressionStream === 'undefined') throw new Error('this browser is too old to open the detailed streets (it needs a version from 2023 or later)');
+    const raw = new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), out = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) out.set(raw.subarray(y * (w + 1) + 1, (y + 1) * (w + 1)), y * w);
+    return new TextDecoder().decode(out);
+  };
+  const load = async t => {
+    T.busy = t.id; note('Loading ' + t.name);
+    try {
+      const r = await fetch(t.file); if (!r.ok) throw new Error('HTTP ' + r.status); const spec = JSON.parse(await unpack(await r.arrayBuffer()));
+      await new Promise(f => setTimeout(f, 30));                          // let the notice show before the heavy part
+      const undo = [], foot = footing(spec), pieces = piecesOf(spec); await pause();
+      const at = () => L.walk && L.walk.on ? L.walk.S : L.controls.target, bake = L.bakeSky, near = p => { const a = at(); pieces.sort((q, w) => Math.hypot(q.c[0] - a.x, q.c[1] - a.z) - (q.kind === 'g' ? 60 : 0) - Math.hypot(w.c[0] - a.x, w.c[1] - a.z) + (w.kind === 'g' ? 60 : 0)); return pieces.find(q => !q.group && !q.bad); };
+      if (T.trees) T.trees.reset(); clearBase(spec, undo); if (T.trees) T.trees.last = null; T.near.dirty(); const me = { cut: spec.cut, spec, undo, pieces, foot, group: null }; T.on.set(t.id, me); recut(); let n = 0, tick = 0;
+      for (let e; (e = near());) { L.bakeSky = () => {}; try { const g = L.buildTile(e.s); finish(g, e); } catch (x) { e.bad = true; if (L.diag && L.diag.problem) L.diag.problem('Tile ' + t.id + ', a piece failed: ' + x.message); } finally { L.bakeSky = bake; } n++; L.shadowDirty = n % 12 === 0; if (performance.now() - tick > 70 || n < 3) { note('Building ' + t.name + ' ' + Math.round(100 * n / pieces.length) + '%'); L.draw(); await pause(); tick = performance.now(); } }
+      T.sky = null;
+    } catch (e) { t.failed = (t.failed || 0) + 1; if (L.diag && L.diag.problem) L.diag.problem('Tile ' + t.id + ' did not load: ' + (e && e.message || e)); }
+    T.busy = null; note(''); recut(); L.shadowDirty = true; if (L.draw) L.draw();
+  };
+  const unload = id => { const t = T.on.get(id); T.on.delete(id); if (T.trees) T.trees.reset(); for (const f of t.undo.reverse()) f(); for (const e of t.pieces) if (e.group) { L.scene.remove(e.group); e.group.traverse(o => { if (o.geometry) o.geometry.dispose(); const t = o.material && o.material.map; if (t && t.own) t.dispose(); });      // signs belong to their tile: free them with it
+ } if (T.trees) T.trees.last = null; T.near.dirty(); recut(); T.sky = null; L.shadowDirty = true; };
+  T.at = (x, z) => { for (const t of T.on.values()) if (inR(x, z, t.cut)) return t; return null; };
+  // called while the view moves: x, z = where you are; high = metres above the ground
+  T.update = (x, z, high) => {
+    if (!T.ready || T.busy) return;
+    const near = L.light ? 25 : 110, keep = L.light ? 90 : 260, most = L.light ? 1 : 4, on = !(high > 900);
+    for (const t of T.list) if (T.on.has(t.id) && (!on || gap(t, x, z) > keep)) unload(t.id);
+    if (!on) return;
+    const next = T.list.filter(t => !T.on.has(t.id) && (t.failed || 0) < 3 && gap(t, x, z) < near).sort((a, b) => gap(a, x, z) - gap(b, x, z))[0];
+    if (next) {
+      if (T.on.size >= most) { const far = T.list.filter(t => T.on.has(t.id)).sort((a, b) => gap(b, x, z) - gap(a, x, z))[0]; if (gap(far, x, z) <= gap(next, x, z) + 20) return sky(x, z); unload(far.id); }
+      load(next).then(() => T.update(x, z, high)); return;
+    }
+    sky(x, z);
+  };
+  const sky = (x, z) => { if (!T.on.size || T.sky && Math.hypot(x - T.sky[0], z - T.sky[1]) < 45) return; T.sky = [x, z]; T.show('sky', x, z, 125); L.bakeSky([x - 80, z - 80, x + 80, z + 80]); };
+  // ---- the older map's trees: the full shape only for those within 85 m, a simple one for the rest
+  T.trees = (() => { let mesh = null, saved = []; const RANGE = 85, MOST = 900, me = { last: null };
+    me.reset = () => { for (const [at, i, m] of saved) { at.array.set(m, i); at.needsUpdate = true; } saved = []; if (mesh) mesh.count = 0; };
+    me.update = (x, z) => { if (!L.treeCells || !L.treeCells.length || me.last && Math.hypot(x - me.last[0], z - me.last[1]) < 25) return; me.reset(); me.last = [x, z];
+      if (!mesh) { const c = L.treeCells[0].near; mesh = new THREE.InstancedMesh(c.geometry, c.material, MOST); mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3); mesh.frustumCulled = false; mesh.renderOrder = 3; L.scene.add(L.casts(mesh)); }
+      let n = 0; for (const c of L.treeCells) { if (Math.hypot(c.cx - x, c.cz - z) > 900) continue; const at = c.mid.instanceMatrix, a = at.array, col = c.mid.instanceColor.array; let any = false;
+        for (let i = 0; i < a.length && n < MOST; i += 16) if (a[i + 13] > -90 && Math.abs(a[i + 12] - x) < RANGE && Math.abs(a[i + 14] - z) < RANGE) { const m = a.slice(i, i + 16); mesh.instanceMatrix.array.set(m, n * 16); mesh.instanceColor.array.set(col.subarray(i / 16 * 3, i / 16 * 3 + 3), n * 3); saved.push([at, i, m]); a.fill(0, i, i + 12); a[i + 13] = -99; n++; any = true; } if (any) at.needsUpdate = true; }
+      mesh.count = n; mesh.visible = L.$('tT').checked; mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true; L.shadowDirty = true; };
+    return me; })();
+  // ---- on foot, only the older map's roads, poles, signs and lights within reach are drawn, not those of the whole town
+  T.near = (() => { let on = false, road = null, last = null; const REACH_R = 750, REACH_P = 420, copies = new Map(), me = {};
+    me.dirty = () => { last = null; };
+    me.stop = () => { if (!on) return; on = false; last = null; for (const [o, c] of copies) { o.visible = c.was; c.mesh.visible = false; } if (road) { road.mesh.visible = false; L.roadMesh.visible = L.$('tR').checked; } L.shadowDirty = true; };
+    me.update = (x, z) => { if (on && last && Math.hypot(x - last[0], z - last[1]) < 60) return; on = true; last = [x, z];
+      if (L.roadMesh) { const g = L.roadMesh.geometry, p = g.attributes.position, a = g.index.array, s = L.roadMesh.scale;
+        if (!road) { const cells = new Map(); for (let i = 0; i < a.length; i += 3) { const k = Math.floor(p.getX(a[i]) * s.x / 128) + ',' + Math.floor(p.getZ(a[i]) * s.z / 128); let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(i); }
+          const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.boundingSphere = g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere); const m = new THREE.Mesh(q, L.roadMesh.material); m.scale.copy(L.roadMesh.scale); m.position.copy(L.roadMesh.position); m.renderOrder = L.roadMesh.renderOrder; m.frustumCulled = false; L.scene.add(m); road = { mesh: m, cells }; }
+        const out = []; for (const [k, c] of road.cells) { const [i, j] = k.split(',').map(Number); if (Math.hypot((i + .5) * 128 - x, (j + .5) * 128 - z) < REACH_R) for (const t of c) out.push(a[t], a[t + 1], a[t + 2]); }
+        if (road.mesh.geometry.index) road.mesh.geometry.index.array = null; road.mesh.geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(out), 1)); road.mesh.visible = L.$('tR').checked; L.roadMesh.visible = false; }
+      if (L.streetGroup) { const big = []; L.streetGroup.traverse(o => { if (o.isInstancedMesh && !o.userData.nearCopy && o.instanceMatrix.count > 150 && !Object.values(o.geometry.attributes).some(q => q.isInstancedBufferAttribute)) big.push(o); });
+        for (const o of big) { let c = copies.get(o); if (!c) { const m = new THREE.InstancedMesh(o.geometry, o.material, 1); m.userData.nearCopy = true; m.frustumCulled = false; m.renderOrder = o.renderOrder; m.layers.mask = o.layers.mask; o.parent.add(m); copies.set(o, c = { mesh: m, was: o.visible }); }
+          const a = o.instanceMatrix.array, ids = []; for (let i = 0; i < o.count; i++) if (a[i * 16 + 13] > -90 && Math.hypot(a[i * 16 + 12] - x, a[i * 16 + 14] - z) < REACH_P) ids.push(i);
+          const n = Math.max(1, ids.length), M = new Float32Array(n * 16), C = o.instanceColor && new Float32Array(n * 3); ids.forEach((i, k) => { M.set(a.subarray(i * 16, i * 16 + 16), k * 16); if (C) C.set(o.instanceColor.array.subarray(i * 3, i * 3 + 3), k * 3); });
+          c.mesh.instanceMatrix = new THREE.InstancedBufferAttribute(M, 16); if (C) c.mesh.instanceColor = new THREE.InstancedBufferAttribute(C, 3); c.mesh.count = ids.length; c.mesh.visible = c.was; o.visible = false; } }
+      L.shadowDirty = true; };
+    return me; })();
+  T.start = async () => { try { const r = await fetch('tiles/index.json', { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); T.list = await r.json(); T.ready = true; } catch (e) { if (L.diag && L.diag.problem) L.diag.problem('The list of detailed tiles did not load: ' + (e && e.message || e)); } };
+})(window.L3);

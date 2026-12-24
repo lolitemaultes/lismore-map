@@ -1,0 +1,95 @@
+LISMORE 3D MAP: WHERE THE DATA CAME FROM, AND WHAT ITS LICENCES ASK
+====================================================================
+
+The model was built from open data. "Open" does not mean "no conditions":
+each source below asks for a credit, and two of them ask that data derived
+from them stays under the same licence. This file sets out what I understand
+those conditions to be. It is not legal advice, and I could not re-check each
+source's current terms while writing it. Before you publish the model or pass
+it to someone else, check the licence pages named here.
+
+A credit line that covers the sources:
+
+    Lismore 3D map. Contains data from: the 2023 Northern Rivers airborne
+    laser survey (CSIRO, via ELVIS); NSW Spatial Services (aerial photography,
+    2010 elevation, boundaries, water bodies), CC BY 4.0; OpenStreetMap
+    contributors, ODbL; Overture Maps Foundation; Mapillary, CC BY-SA 4.0;
+    NSW Planning Portal; Lismore City Council flood records.
+
+
+1. Ground heights, building heights and roof shapes, trees, fences
+-------------------------------------------------------------------
+Source   2023 airborne laser survey (LiDAR) of the Northern Rivers, 1 m,
+         commissioned by CSIRO after the 2022 floods. Downloaded through
+         ELVIS, the national elevation data portal
+         (https://elevation.fsdf.org.au).
+         East of easting 533 km the 2010 NSW survey is used instead.
+In here  terrain_*.png, height.png, flood.png, the heights and
+         roofs in bld_*.png, trees_0.png, fences.png,
+         cars_0.png.
+Licence  Published as open data under Creative Commons Attribution 4.0, as
+         I understand it. The exact credit wording is on the ELVIS download
+         page and in the email ELVIS sends with each order: use that wording.
+
+2. Ground photos
+----------------
+Source   NSW Spatial Services aerial photography of 4 September 2012
+         (NSW Imagery, https://maps.six.nsw.gov.au).
+In here  ortho.jpg and t/*.jpg. The photos have been altered: moved
+         1.5 m to sit on the 2023 survey, with vehicles painted out, 293
+         demolished buildings painted out and 954 newer roofs coloured from
+         the survey.
+Licence  NSW Spatial Services data is Creative Commons Attribution 4.0:
+         credit "(c) State of New South Wales (Spatial Services)" and say
+         that the pictures have been changed.
+
+3. Building footprints, streets, railway, bridges, mapped poles and crossings
+------------------------------------------------------------------------------
+Source   OpenStreetMap (https://www.openstreetmap.org/copyright) and the
+         Overture Maps Foundation buildings data (https://overturemaps.org),
+         which itself includes OpenStreetMap.
+In here  The outlines in bld_*.png, the street layout in
+         roads.png, paint.png, decks.png, bridges.png,
+         street names in drive.png, part of assets.png.
+Licence  Open Database Licence (ODbL) 1.0. Credit
+         "(c) OpenStreetMap contributors". If you publish a database derived
+         from this data, the ODbL asks you to offer it under the ODbL too.
+
+4. Poles, signs and street furniture located from street photos
+----------------------------------------------------------------
+Source   Mapillary (https://www.mapillary.com): positions of traffic signs,
+         poles and street furniture that Mapillary derived from street
+         photos, and street photos used as reference when modelling 219
+         buildings, five bridges and the Simes Bridge junction.
+In here  Positions in assets.png. No Mapillary photo is in this folder
+         and none is used as a texture.
+Licence  Creative Commons Attribution-ShareAlike 4.0. Credit Mapillary; data
+         derived from it carries the same licence.
+
+5. Council boundary, suburbs, water bodies
+-------------------------------------------
+Source   NSW Spatial Services. Creative Commons Attribution 4.0.
+
+6. Planning zones
+-----------------
+Source   Lismore Local Environmental Plan 2012, NSW Planning Portal
+         (https://www.planningportal.nsw.gov.au). NSW Government open data,
+         Creative Commons Attribution 4.0.
+
+7. Flood marks
+--------------
+Source   Lismore City Council, Rowing Club gauge.
+
+8. Software in lib
+-----------------------
+three.js r128         MIT licence (lib/three.LICENSE.txt)
+Inter, Space Grotesk  SIL Open Font Licence 1.1 (lib/fonts/*.LICENSE.txt)
+
+9. The model itself
+-------------------
+The geometry, the page and its code were made for this project. The car in
+the drive view is an original design and copies no maker's model.
+Nothing here is a photograph used as a surface: walls, roofs and roads are
+built and drawn by rule. Shop names and signs in the detailed streets are redrawn
+by hand to show the town as it looks; they belong to their owners, who have no
+connection with this map. Street photos were used as reference only and none is included.
