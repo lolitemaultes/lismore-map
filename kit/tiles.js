@@ -48,7 +48,7 @@
     }; };
 
   // ---- what your feet and shoulders meet inside a tile: ground sheets, ramps, walls, posts and trunks, in 4 m cells
-  const CELL = 4, POST = { tree: t => Math.min((t.tr || .14) * 1.15, .5), power: () => .2, lamp: () => .13, bollard: () => .12, post: () => .07, drum: t => t.r || .42, pot: t => t.r || .5, planter: t => Math.min(t.w || 1.9, t.d || 1.9) / 2, wbin: () => .32, binbox: () => .55, postbox: () => .4, booth: () => .55, table: () => .5, hightable: () => .35, mbox: () => .45, sbox: () => .4, kiosk: () => .5 };
+  const CELL = 4, POST = { tree: t => Math.min((t.tr || .14) * 1.15, .5), power: () => .2, lamp: () => .13, bollard: () => .12, post: () => .07, drum: t => t.r || .42, pot: t => t.r || .5, planter: t => Math.min(t.w || 1.9, t.d || 1.9) / 2, wbin: () => .32, binbox: () => .55, postbox: () => .4, booth: () => .55, table: () => .5, hightable: () => .35, mbox: t => Math.min(.45, Math.max(t.w || .4, t.d || .2) / 2 + .03), sbox: () => .4, kiosk: () => .5 };
   const KIND = m => /grass|mulch|verge|soil|lawn/.test(m) ? 0 : /gravel/.test(m) ? 2 : /^concrete|^paver|^herring|^brick/.test(m) ? 4 : 1;      // what the car's tyres are on (site/base.html, KIND_GRIP); 6 = a bridge deck
   const footing = spec => {
     const c = spec.cut, w = Math.ceil((c[2] - c[0]) / CELL), h = Math.ceil((c[3] - c[1]) / CELL), G = Array.from({ length: w * h }, () => ({ s: [], w: [], p: [] })), H = spec.height;
