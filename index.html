@@ -236,7 +236,7 @@ body.touch #dvDash { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script>window.L3BUILD = "20261224203011";</script>
+<script>window.L3BUILD = "20261224201636";</script>
 <script>/* js/util.js */
 // Shared helpers: diagnostics, loading packed data, terrain heights, device budget.
 window.L3 = { $: id => document.getElementById(id) };
@@ -1187,7 +1187,7 @@ void main() {
     // the release list the same way: a copy the browser holds from an earlier release is fetched again.
     L.loadTile = async url => {
       let u = url;
-      try { const b = await L.fileBytes(url, true), small = L.tileMap && L.tileMap.photo && await L.tileMap.photo(b); if (small) return small; u = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); } catch (e) { u = url; }
+      try { u = URL.createObjectURL(new Blob([await L.fileBytes(url, true)], { type: 'image/jpeg' })); } catch (e) { u = url; }
       try { return await L.loadTex(u); } finally { if (u !== url) setTimeout(() => URL.revokeObjectURL(u), 8000); }
     };
   };
@@ -1387,18 +1387,6 @@ void main() {
   const flatMat = extra => new THREE.MeshPhongMaterial(Object.assign({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, shininess: 0, specular: 0x000000 }, extra));
   const linColors = (a) => { const c = new Uint8Array(a.length); for (let i = 0; i < c.length; i++) c[i] = (i & 3) === 3 ? a[i] : L.LIN[a[i]]; return c; };
 
-  // The parts of the building list are rings around the town centre, so as a whole each of them is always in view. Their groups are compact squares: every group is drawn as a mesh of its own
-  // with its own bounds, on the same lists in memory. The part itself stays for tapping a house (layer 5: seen by no camera).
-  const splitMesh = m => {
-    const G = m.geometry, p = G.attributes.position, ix = G.index.array, v = new THREE.Vector3();
-    for (const q of G.groups) {
-      const g = new THREE.BufferGeometry(), b = new THREE.Box3(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]);
-      g.setIndex(G.index); g.setDrawRange(q.start, q.count); for (let i = q.start; i < q.start + q.count; i++) b.expandByPoint(v.fromBufferAttribute(p, ix[i]));
-      g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere());
-      const o = new THREE.Mesh(g, m.material[q.materialIndex]); o.renderOrder = m.renderOrder; o.raycast = () => {}; m.add(L.casts(o));
-    }
-    m.layers.set(5);
-  };
   // Buildings arrive in parts, nearest the town centre first; each part is one mesh with a material per photo tile.
   L.bMeshes = [];
   L.loadBuildingPart = async (meta, pi) => {
@@ -1412,7 +1400,7 @@ void main() {
     const m = new THREE.Mesh(g, mats);
     m.scale.set(P.head.qxy, P.head.qz, P.head.qxy); m.renderOrder = 3; m.userData.part = pi;
     m.visible = L.$('tB').checked;
-    L.scene.add(m); L.bMeshes.push(m); splitMesh(m); L.shadowDirty = true;
+    L.scene.add(L.casts(m)); L.bMeshes.push(m);
     L.refreshConsumers();
   };
   // Walls photographed from the street (Mapillary): a thin textured skin in front of the generated wall.
@@ -1766,7 +1754,6 @@ void main() {
 })(window.L3);
 
 </script>
-<script>window.L3FILES = {"work": "kit/tilework.js?v=3fde5705", "three": "lib/three.min.js", "kit": ["kit/kit.js?v=4f47a011", "kit/art.js?v=ebb616fa", "kit/art_24_21.js?v=ec699e6c", "kit/art_24_23.js?v=a7153d64", "kit/art_24_24.js?v=0b462dc7", "kit/art_24_25.js?v=be32c5fd", "kit/art_24_26.js?v=db481ce1", "kit/art_25_21.js?v=7494668a", "kit/art_25_22.js?v=5c5faa08", "kit/art_25_22_mole_n.js?v=6442e574", "kit/art_25_22_mole_rear.js?v=1bb592b1", "kit/art_25_22_mole_s.js?v=065c8e2b", "kit/art_25_22_mole_w1.js?v=75e9fe23", "kit/art_25_22_mole_w2.js?v=0484ef58", "kit/art_25_24.js?v=0af050a5", "kit/art_25_25.js?v=6b08969d", "kit/art_25_26.js?v=47dc7446", "kit/art_26_21.js?v=0995e54a", "kit/art_26_22.js?v=046a92f8", "kit/art_26_23_carrington.js?v=ae06f420", "kit/art_26_23_eggins.js?v=b6b2279e", "kit/art_26_23_keen.js?v=3221f11a", "kit/art_26_23_keen_e.js?v=63fb795a", "kit/art_26_23_magellan.js?v=3762da9d", "kit/art_26_24.js?v=7b94a0c6", "kit/art_26_25.js?v=96c526b3", "kit/art_26_26.js?v=8c37d8d6", "kit/art_27_22.js?v=434c612b", "kit/art_27_23.js?v=2f59fda5", "kit/art_27_24.js?v=7aadb106", "kit/art_27_25.js?v=1d090bb0", "kit/art_27_25_brake.js?v=23638c51", "kit/art_27_25_dawson.js?v=6765538c", "kit/art_27_25_shell.js?v=42feee9c", "kit/art_27_25_show.js?v=26cb63ce", "kit/art_28_21.js?v=2df9db07", "kit/art_28_22.js?v=0d78e90a", "kit/art_28_23.js?v=5b78665a", "kit/art_bankside.js?v=4594162a", "kit/art_carrington_east.js?v=b8604aa8", "kit/art_corner_row.js?v=5567cc2b", "kit/art_magellan_far.js?v=5197f6da", "kit/art_magellan_south.js?v=c6e8cf18", "kit/art_molesworth_north.js?v=93f50de8", "kit/art_molesworth_south.js?v=0ceb0d79", "kit/art_molesworth_west.js?v=3b2828f3", "kit/art_t27_court.js?v=78eceee3", "kit/art_t27_east.js?v=9433263a", "kit/art_t27_keen.js?v=9968f373", "kit/art_t27_palms.js?v=63ceb7af", "kit/art_t27_zadoc.js?v=b5bc596a", "kit/art_tursa.js?v=ec239ae3", "kit/builder.js?v=d77d8f9d", "kit/things.js?v=42b65c66"]};</script>
 <script src="kit/kit.js?v=4f47a011"></script>
 <script src="kit/art.js?v=ebb616fa"></script>
 <script src="kit/art_24_21.js?v=ec699e6c"></script>
@@ -1821,8 +1808,7 @@ void main() {
 <script src="kit/art_tursa.js?v=ec239ae3"></script>
 <script src="kit/builder.js?v=d77d8f9d"></script>
 <script src="kit/things.js?v=42b65c66"></script>
-<script src="kit/tilework.js?v=3fde5705"></script>
-<script src="kit/tiles.js?v=f58d8140"></script>
+<script src="kit/tiles.js?v=6fc7bcd0"></script>
 <script>/* js/car.js */
 // The car for the drive view: an original five-door hatchback, 4.26 m long, built here from curves (no outside model).
 // The body is one smooth skin lofted through cross-sections; glass, lamps, grille, seams and trim are drawn on it by the
@@ -2886,7 +2872,7 @@ void main() {
 })(window.L3);
 
 </script>
-<script src="kit/walk.js?v=31b8f06c"></script>
+<script src="kit/walk.js?v=dc2eb24b"></script>
 <script>/* js/app.js */
 // Boot, camera, flood fill, labels, building details, panel.
 (async function (L) {
@@ -3131,7 +3117,7 @@ void main() {
     $('tF').onchange = e => { L.floodPhoto = e.target.checked; L.U.matOn.value = $('tM').checked && !L.floodPhoto ? 1 : 0; const rv = !L.floodPhoto && $('tR').checked; if (L.roadMesh) L.roadMesh.visible = rv; if (L.paintMesh) L.paintMesh.visible = rv; if (L.waterMesh) L.waterMesh.visible = !L.floodPhoto; L.refreshConsumers(); L.lodTiles(); L.draw(); };
 
     // ---- tap a building for its details
-    const ray = new THREE.Raycaster(); let down = null; ray.layers.enable(5);
+    const ray = new THREE.Raycaster(); let down = null;
     const SRC = ['OpenStreetMap storey count', 'Typical for this type (not measured)', 'Estimate from 2012 photo shadows', '2023 laser scan (measured)'];
     const ROOF = ['Flat', 'Gable', 'Hip', 'Shape measured from the scan'];
     const photoWalls = new Set(Bd.photo_designed || []);

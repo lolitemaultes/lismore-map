@@ -8,14 +8,12 @@
   let prev = 0, camY = 0, camV = 0;
   // Quality follows the computer: start fully sharp, measure real frame times. When it is too slow give up soft shadows and sky light first, picture size last and
   // never below 80 % on a computer (the user: "now its blurry"). One hiccup changes nothing (the middle value counts), and a 60 Hz screen (16.7 ms) counts as fast enough to go back up.
-  const STEPS = [[1, 14, 1, 0], [1, 9, 1, 0], [1, 9, 0, 0], [1, 6, 0, 0], [1, 6, 0, 1], [.9, 6, 0, 1], [.8, 6, 0, 1], [.7, 6, 0, 2], [.6, 6, 0, 2]];      // picture size, sky samples, soft shadow edges, how many levels less detail further off (site/tiles.js LEVELS)
+  const STEPS = [[1, 14, 1], [1, 9, 1], [1, 9, 0], [1, 6, 0], [.9, 6, 0], [.8, 6, 0], [.7, 6, 0], [.6, 6, 0]];      // picture size, sky samples, soft shadow edges
   const Q = W.Q = { mode: 'auto', i: 0, s: 1, f: [], sum: 0, up: 0, rose: -1e9, wait: 5000, slow: 0, last: 0,
     apply: (s, sky, soft) => { L.resScale = s; const q = L.kitSky && L.kitSky.l3_q.value; if (q) q.set(sky, soft); L.tileMap.far = s < .65 ? .6 : 1; if (L.resize) L.resize(); },
-    low: () => L.light ? 8 : 6,
-    set: m => { Q.mode = m; Q.f = []; Q.sum = 0; Q.still = false; Q.i = m === 'fast' ? 8 : m === 'sharp' ? 0 : L.light ? 5 : 1; Q.use(); try { localStorage.setItem('l3walkq', m); } catch (e) { /* not kept */ } },
-    use: () => { const q = STEPS[Q.i], T = L.tileMap, O = ['light', 'medium', 'high'], k = O[Math.max(0, O.indexOf(Q.mode === 'sharp' && !L.light ? 'high' : T.pickLevel()) - q[3])]; if (T.level !== k) T.setLevel(k); Q.s = q[0]; Q.still = false; Q.apply(q[0], q[1], q[2]); },
-    // standing still with a smaller picture: one in full size
-    rest: () => { if (W.flow) { clearTimeout(Q.resting); Q.resting = 0; if (Q.still) Q.use(); } else if (!Q.resting && !Q.still && Q.s < 1 && Q.mode === 'auto') Q.resting = setTimeout(() => { Q.resting = 0; if (W.on && !W.flow && !document.hidden) { const q = STEPS[Q.i]; Q.still = true; Q.apply(1, q[1], q[2]); L.draw(); } }, 700); },
+    low: () => L.light ? 7 : 5,
+    set: m => { Q.mode = m; Q.f = []; Q.sum = 0; Q.i = m === 'fast' ? 7 : m === 'sharp' ? 0 : L.light ? 4 : 1; Q.use(); try { localStorage.setItem('l3walkq', m); } catch (e) { /* not kept */ } },
+    use: () => { const q = STEPS[Q.i]; Q.s = q[0]; Q.apply(q[0], q[1], q[2]); },
     tick: (ms, now) => { if (Q.mode !== 'auto' || L.tileMap.busy || !W.flow || document.hidden || ms > 6000) { Q.f = []; Q.sum = 0; return; } Q.f.push(ms); Q.sum += ms; if (Q.f.length < 45 && Q.sum < 2500 || Q.f.length < 3) return;
       const a = Q.f.sort((p, q) => p - q)[Q.f.length >> 1]; Q.f = []; Q.sum = 0; Q.last = a; Q.slow = a > 27 ? Q.slow + 1 : 0;
       if (Q.slow > 1 && Q.i < Q.low()) { Q.slow = 0; if (now - Q.rose < 12000) Q.wait = Math.min(120000, Q.wait * 2); Q.i++; Q.up = now; Q.use(); }      // slow twice running; just after going up: wait longer before the next try
@@ -69,7 +67,7 @@
     const ah = W.fly ? Math.min(6 + high * .8, 500) : 6; L.controls.target.set(S.x + c * ah, Math.min(S.y, g + 2), S.z + n * ah); L.shadowR = Math.min((L.light ? 70 : 95) + high * 1.3, 900);
     Q.tick(now - prev, now); prev = now; if (now - lodT > 400) { lodT = now; if (!W.fly || high < 60) { L.tileMap.trees.update(S.x, S.z); L.tileMap.near.update(S.x, S.z); } else L.tileMap.near.stop(); L.lodTiles(); L.lodTrees(); L.tileMap.update(S.x, S.z, high); }
     if (now - nameT > 500) { nameT = now; $('wkStreet').textContent = D.streetAt(S.x, S.z) || ''; const t = L.tileMap.list.find(q => S.x > q.cut[0] && S.x < q.cut[2] && S.z > q.cut[1] && S.z < q.cut[3]); $('wkTile').textContent = t ? t.name + (t.done ? ' (finished)' : ' (detailed, still being worked on)') : 'Older map: this part is not rebuilt yet'; }
-    W.flow = (m > .05 || turn || sp > .02 || !W.fly && !ground || dip > .002 || Math.abs(camY - S.y) > .002 && !W.fly || Math.abs(fov - wantFov) > .05 || Math.abs(eye - wantEye) > .004 || keys.up || keys.e || keys.q || L.tileMap.busy || now - W.t0 < 6000); Q.rest(); if (W.flow) L.draw();
+    W.flow = (m > .05 || turn || sp > .02 || !W.fly && !ground || dip > .002 || Math.abs(camY - S.y) > .002 && !W.fly || Math.abs(fov - wantFov) > .05 || Math.abs(eye - wantEye) > .004 || keys.up || keys.e || keys.q || L.tileMap.busy || now - W.t0 < 6000); if (W.flow) L.draw();
   };
   W.go = (x, z, yaw) => { S.x = x; S.z = z; S.y = L.groundAt(x, z) + 3; S.vy = 0; if (yaw !== undefined) S.yaw = yaw; S.pitch = 0; for (let i = 0; i < 60 && solid(S.x, S.z); i++) { const a = i * 2.4; S.x = x + Math.cos(a) * i * .4; S.z = z + Math.sin(a) * i * .4; } S.y = floor(S.x, S.z, S.y); V.x = V.y = V.z = 0; ground = true; camY = camV = S.y; W.t0 = performance.now(); lodT = 0; if (W.on) L.draw(); };
   W.start = () => {
