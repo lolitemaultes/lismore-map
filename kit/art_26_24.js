@@ -13,3 +13,13 @@ const mark=(g,x,y,h,c,sc)=>{ g.save(); g.translate(x,y); g.scale(h/10,h/10); g.f
 ART.t26_24_logo=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); mark(g,W*.02,H*.04,Math.min(W*.96,H*.92),'#f0eee8'); };
 ART.t26_24_con=(g,W,H,r,s)=>{ g.fillStyle='#d9d2da'; g.fillRect(0,0,W,H); mark(g,W*.05,H*.18,H*.36,'#26242a'); T(g,'Northern Rivers',W*.22,H*.28,H*.18,'#2b2930','Arial,sans-serif',{al:'left',w:'500',fit:W*.5}); T(g,'Conservatorium',W*.22,H*.48,H*.18,'#2b2930','Arial,sans-serif',{al:'left',w:'500',fit:W*.5}); T(g,'For the love of music',W*.05,H*.87,H*.09,'#3a373f','Arial,sans-serif',{al:'left',w:'500'}); g.save(); g.beginPath(); g.rect(W*.76,0,W*.24,H); g.clip(); mark(g,W*.79,H*.02,H*.46,'#e2715d'); mark(g,W*.79,H*.52,H*.46,'#e2715d'); mark(g,W*1.0-H*.18,H*.27,H*.46,'#e2715d'); g.restore(); };
 })(window.L3);
+(function(L){ const {ART}=L.kitParts,T=L.T2624;
+ART.t26_24_mas=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); g.letterSpacing=H*.17+'px'; T(g,': MASONIC  TEMPLE :',W/2,H*.52,H*.86,'#a56a55','"Arial Black",Arial,sans-serif',{fit:W*.97,w:'900'}); };
+// square and compasses
+ART.t26_24_sq=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); g.strokeStyle='#7d4238'; g.lineCap='round'; g.lineWidth=W*.11; g.beginPath(); g.moveTo(W*.18,H*.88); g.lineTo(W*.5,H*.1); g.lineTo(W*.82,H*.88); g.stroke(); g.lineWidth=W*.09; g.beginPath(); g.moveTo(W*.08,H*.5); g.lineTo(W*.5,H*.82); g.lineTo(W*.92,H*.5); g.stroke(); };
+})(window.L3);
+(function(L){ const {ART}=L.kitParts,T=L.T2624;
+ART.t26_24_lib=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); T(g,'Lismore City Library',W/2,H*.5,H*.74,'#eceae4','"Trebuchet MS",Verdana,Arial,sans-serif',{fit:W*.98,w:'500'}); };
+ART.t26_24_lblue=(g,W,H,r,s)=>{ g.fillStyle='#e9ebea'; g.fillRect(0,0,W,H); g.fillStyle='#2f5596'; g.fillRect(0,H*.36,W,H*.4); g.fillStyle='#dfe6f2'; g.fillRect(W*.08,H*.47,W*.5,H*.07); g.fillRect(W*.08,H*.6,W*.36,H*.06); g.fillStyle='#3f66a8'; g.beginPath(); g.arc(W*.87,H*.17,H*.1,0,7); g.fill(); g.fillStyle='#7b8590'; g.fillRect(W*.08,H*.86,W*.42,H*.05); };
+})(window.L3);
+(function(L){ const {ART}=L.kitParts,T=L.T2624; ART.t26_24_1902=(g,W,H)=>{ g.clearRect(0,0,W,H); T(g,'1902',W/2,H*.52,H*.95,'#7d3a35','"Trebuchet MS",Arial,sans-serif',{fit:W*.95}); }; })(window.L3);
