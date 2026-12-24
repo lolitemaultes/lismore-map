@@ -70,8 +70,16 @@
         if (i.k === 'void') { const d = -Math.max(.5, !i.inside || i.inside === 'dark' ? (i.deep || 4) - .1 : .7), h = y0 + i.r[3] + .5; seg(p(i.r[0], 0), p(i.r[0], d), lo, h); seg(p(i.r[0], d), p(i.r[1], d), lo, h); seg(p(i.r[1], d), p(i.r[1], 0), lo, h); } }
       if (len > u + .02) seg(p(u, 0), e, lo, hi);
     }
+    // bridge decks and raised paths: `walk` names the materials you can stand on, `rails` the barriers and fences that hold you
+    for (const b of spec.buildings) {
+      for (const r of b.rails || []) seg([r[0], r[1]], [r[2], r[3]], r[4], r[5]);
+      if (b.walk) for (const r of b.roofs || []) if (r.tris && b.walk.includes(r.m)) for (const t of r.tris) { const [p, q, o] = t, ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = o[0] - p[0], vy = o[1] - p[1], vz = o[2] - p[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); if (l < 1e-4 || Math.abs(ny) / l < .7) continue;
+        const d = [p[0], p[2], q[0], q[2], o[0], o[2], p[1], -nx / ny, -nz / ny]; span(Math.min(p[0], q[0], o[0]) - .03, Math.min(p[2], q[2], o[2]) - .03, Math.max(p[0], q[0], o[0]) + .03, Math.max(p[2], q[2], o[2]) + .03, g => (g.d = g.d || []).push(d)); }
+    }
+    const inT = (x, z, d) => { let pos = 0, neg = 0; for (let i = 0; i < 6; i += 2) { const j = (i + 2) % 6, ex = d[j] - d[i], ez = d[j + 1] - d[i + 1], c = (ex * (z - d[i + 1]) - ez * (x - d[i])) / (Math.hypot(ex, ez) || 1); if (c > .02) pos = 1; else if (c < -.02) neg = 1; } return !(pos && neg); };      // 2 cm of grace, so no hairline between two pieces lets you through
+    const deck = (x, z, yRef, y) => { for (const d of at(x, z).d || []) { const h = d[6] + (x - d[0]) * d[7] + (z - d[1]) * d[8]; if (h > y && h < yRef + .55 && inT(x, z, d)) y = h; } return y; };
     const IP = L.kitParts.inPoly, at = (x, z) => G[Math.max(0, Math.min(h - 1, Math.floor((z - c[1]) / CELL))) * w + Math.max(0, Math.min(w - 1, Math.floor((x - c[0]) / CELL)))];
-    return { at, level, y: (x, z, yRef) => { const y0 = level(x, z); let best = -1; for (const s of at(x, z).s) { const l = typeof s.lift === 'number' ? s.lift : s.lift.y + (x - s.lift.x) * s.lift.gx + (z - s.lift.z) * s.lift.gz; if (l > best && y0 + l < yRef + .55 && IP(x, z, s.poly) && !s.holes.some(o => IP(x, z, o))) best = l; } return y0 + Math.max(best, 0); } };
+    return { at, level, y: (x, z, yRef) => { const y0 = level(x, z); let best = -1; for (const s of at(x, z).s) { const l = typeof s.lift === 'number' ? s.lift : s.lift.y + (x - s.lift.x) * s.lift.gx + (z - s.lift.z) * s.lift.gz; if (l > best && y0 + l < yRef + .55 && IP(x, z, s.poly) && !s.holes.some(o => IP(x, z, o))) best = l; } return deck(x, z, yRef, y0 + Math.max(best, 0)); } };
   };
 
   // ---- loading and unloading
