@@ -5,10 +5,10 @@
 {"id": "25_22", "name": "Molesworth Street north", "file": "tiles/25_22.png?v=f4f35820", "cut": [-1715, -925, -1555, -765], "start": [-1607.0, -862.0, 2.05], "done": false},
 {"id": "25_24", "name": "Lismore Central and Carrington Street", "file": "tiles/25_24.png?v=6c94bcd9", "cut": [-1715, -605, -1555, -445], "start": [-1677.6, -548.3, -0.75], "done": false},
 {"id": "25_25", "name": "Conway and Lockett Streets", "file": "tiles/25_25.png?v=0625fa0d", "cut": [-1715, -445, -1555, -285], "start": [-1637.5, -359.7, -1.51], "done": false},
-{"id": "26_23", "name": "Keen Street and Eggins Lane", "file": "tiles/26_23.png?v=b76a862c", "cut": [-1555, -765, -1395, -605], "start": [-1457.9, -678.3, -2.73], "done": false},
+{"id": "26_23", "name": "Keen Street and Eggins Lane", "file": "tiles/26_23.png?v=1373e10c", "cut": [-1555, -765, -1395, -605], "start": [-1457.9, -678.3, -2.73], "done": false},
 {"id": "26_24", "name": "Keen Street south, church and motel", "file": "tiles/26_24.png?v=7e3904ce", "cut": [-1555, -605, -1395, -445], "start": [-1470.0, -537.5, -3.11], "done": false},
 {"id": "27_21", "name": "Keen, Zadoc and Coleman Streets", "file": "tiles/27_21.png?v=c1e5332e", "cut": [-1395, -1085, -1235, -925], "start": [-1299.3, -1034.2, -3.02], "done": false},
 {"id": "27_23", "name": "Woodlark Street and Larkin Lane", "file": "tiles/27_23.png?v=f103df5a", "cut": [-1395, -765, -1235, -605], "start": [-1315.1, -679.9, -2.13], "done": false},
-{"id": "27_25", "name": "Dawson and Keen Streets south", "file": "tiles/27_25.png?v=5e617131", "cut": [-1395, -445, -1235, -285], "start": [-1333.8, -328.2, -2.51], "done": false},
+{"id": "27_25", "name": "Dawson and Keen Streets south", "file": "tiles/27_25.png?v=59d48fbf", "cut": [-1395, -445, -1235, -285], "start": [-1333.8, -328.2, -2.51], "done": false},
 {"id": "28_23", "name": "Dawson, Uralba and Woodlark Streets", "file": "tiles/28_23.png?v=2d8cdf30", "cut": [-1235, -765, -1075, -605], "start": [-1154.3, -683.0, 2.95], "done": false}
 ]
