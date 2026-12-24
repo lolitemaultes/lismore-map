@@ -7,3 +7,9 @@ ART.t26_24_antR=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); const p=s||W/2.2; diag(g,W,
 ART.t26_24_antL=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); diag(g,W,H,W*.06,H*.84,W*.95,H*.16,H*.26,'#34363a',['Antiques & Garage'],'#c9cbc6','Georgia,serif'); };
 ART.t26_24_dtag=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); g.strokeStyle='#b04a86'; g.lineWidth=W*.035; g.beginPath(); for(let i=0;i<9;i++){const x=W*(.2+.07*i),y=H*(.72+.05*Math.sin(i*2.1)); i?g.quadraticCurveTo(x-W*.09,y-H*.1,x,y):g.moveTo(x,y);} g.stroke(); };
 })(window.L3);
+(function(L){ const {ART}=L.kitParts,T=L.T2624;
+// three marks opening to the right: two slim crescents and a big C
+const mark=(g,x,y,h,c,sc)=>{ g.save(); g.translate(x,y); g.scale(h/10,h/10); g.fillStyle=c; g.beginPath(); g.moveTo(0,5); g.quadraticCurveTo(1.6,3.6,1.9,2.2); g.lineTo(1.9,7.8); g.quadraticCurveTo(1.6,6.4,0,5); g.fill(); g.beginPath(); g.moveTo(2.3,5); g.quadraticCurveTo(2.7,2.4,4.4,1); g.lineTo(4.4,9); g.quadraticCurveTo(2.7,7.6,2.3,5); g.fill(); g.beginPath(); g.moveTo(10,0); g.bezierCurveTo(2.9,.4,2.9,9.6,10,10); g.lineTo(10,7.2); g.bezierCurveTo(6.9,6.8,6.9,3.2,10,2.8); g.fill(); g.restore(); };
+ART.t26_24_logo=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); mark(g,W*.02,H*.04,Math.min(W*.96,H*.92),'#f0eee8'); };
+ART.t26_24_con=(g,W,H,r,s)=>{ g.fillStyle='#d9d2da'; g.fillRect(0,0,W,H); mark(g,W*.05,H*.18,H*.36,'#26242a'); T(g,'Northern Rivers',W*.22,H*.28,H*.18,'#2b2930','Arial,sans-serif',{al:'left',w:'500',fit:W*.5}); T(g,'Conservatorium',W*.22,H*.48,H*.18,'#2b2930','Arial,sans-serif',{al:'left',w:'500',fit:W*.5}); T(g,'For the love of music',W*.05,H*.87,H*.09,'#3a373f','Arial,sans-serif',{al:'left',w:'500'}); g.save(); g.beginPath(); g.rect(W*.76,0,W*.24,H); g.clip(); mark(g,W*.79,H*.02,H*.46,'#e2715d'); mark(g,W*.79,H*.52,H*.46,'#e2715d'); mark(g,W*1.0-H*.18,H*.27,H*.46,'#e2715d'); g.restore(); };
+})(window.L3);

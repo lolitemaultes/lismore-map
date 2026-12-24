@@ -127,7 +127,8 @@
   const unload = id => { const t = T.on.get(id); T.on.delete(id); if (T.trees) T.trees.reset(); for (const f of t.undo.reverse()) f(); for (const e of t.pieces) if (e.group) { L.scene.remove(e.group); e.group.traverse(o => { if (o.geometry) o.geometry.dispose(); const t = o.material && o.material.map; if (t && t.own) t.dispose(); });      // signs belong to their tile: free them with it
  } if (T.trees) T.trees.last = null; T.near.dirty(); recut(); T.sky = null; L.shadowDirty = true; };
   // the old map's blocked squares count only where its building still stands: any loaded tile may have taken it away, also across its border
-  T.cleared = (x, z) => { for (const t of T.on.values()) if (inR(x, z, t.cut, 60) && t.spec.remove.some(r => L.kitParts.inPoly(x, z, r))) return true; return false; };
+  const MARGIN = [[0, 0], [.6, 0], [-.6, 0], [0, .6], [0, -.6]];      // the old squares reach a little past the walls
+  T.cleared = (x, z) => { for (const t of T.on.values()) if (inR(x, z, t.cut, 60) && t.spec.remove.some(r => MARGIN.some(o => L.kitParts.inPoly(x + o[0], z + o[1], r)))) return true; return false; };
   T.at = (x, z) => { for (const t of T.on.values()) if (inR(x, z, t.cut)) return t; return null; };
   // called while the view moves: x, z = where you are; high = metres above the ground
   T.update = (x, z, high) => {
