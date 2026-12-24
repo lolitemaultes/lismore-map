@@ -55,7 +55,8 @@
       if (t.k === 'slab' && t.p && t.p.length > 2) {                       // ramps and steps: walkable where they are not steep
         const [a, b, d] = t.p, ux = b[0] - a[0], uy = b[2] - a[2], uz = b[1] - a[1], vx = d[0] - a[0], vy = d[2] - a[2], vz = d[1] - a[1], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz);
         if (l > 1e-6 && Math.abs(ny) / l > .7) sheet(t.p.map(q => [q[0], q[1]]), [], { x: a[0], z: a[1], y: a[2], gx: -nx / ny, gz: -nz / ny });
-      } else if (POST[t.k] && t.x !== undefined) { const r = POST[t.k](t); span(t.x - r - .5, t.z - r - .5, t.x + r + .5, t.z + r + .5, q => q.p.push([t.x, t.z, r])); }
+      // covers and low boxes under .35 m are stepped over
+      } else if (POST[t.k] && t.x !== undefined && !(t.h < .35)) { const r = POST[t.k](t); span(t.x - r - .5, t.z - r - .5, t.x + r + .5, t.z + r + .5, q => q.p.push([t.x, t.z, r])); }
     }
     // walls stop you by their height above the ground where you stand; open gateways and dark openings (garages, undercrofts) let you in as far as they are drawn
     const seg = (a, e, y0, y1) => span(Math.min(a[0], e[0]) - .5, Math.min(a[1], e[1]) - .5, Math.max(a[0], e[0]) + .5, Math.max(a[1], e[1]) + .5, q => q.w.push([a[0], a[1], e[0], e[1], y0, y1]));
