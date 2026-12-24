@@ -57,9 +57,14 @@
         if (l > 1e-6 && Math.abs(ny) / l > .7) sheet(t.p.map(q => [q[0], q[1]]), [], { x: a[0], z: a[1], y: a[2], gx: -nx / ny, gz: -nz / ny });
       } else if (POST[t.k] && t.x !== undefined) { const r = POST[t.k](t); span(t.x - r - .5, t.z - r - .5, t.x + r + .5, t.z + r + .5, q => q.p.push([t.x, t.z, r])); }
     }
+    // walls stop you by their height above the ground where you stand; open gateways and dark openings (garages, undercrofts) let you in as far as they are drawn
+    const seg = (a, e, y0, y1) => span(Math.min(a[0], e[0]) - .5, Math.min(a[1], e[1]) - .5, Math.max(a[0], e[0]) + .5, Math.max(a[1], e[1]) + .5, q => q.w.push([a[0], a[1], e[0], e[1], y0, y1]));
     for (const b of spec.buildings) for (const W of b.walls || []) {
-      const top = Array.isArray(W.top) ? Math.max(...W.top.map(q => q[1])) : W.top; if ((W.bot || 0) > 1.7 || top < .5) continue;
-      const a = W.a, e = W.b; span(Math.min(a[0], e[0]) - .5, Math.min(a[1], e[1]) - .5, Math.max(a[0], e[0]) + .5, Math.max(a[1], e[1]) + .5, q => q.w.push([a[0], a[1], e[0], e[1], W.y0 + (W.bot || 0), W.y0 + top]));
+      const top = Array.isArray(W.top) ? Math.max(...W.top.map(q => q[1])) : W.top, y0 = W.y0 === undefined ? b.y0 : W.y0, a = W.a, e = W.b, len = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1, ux = (e[0] - a[0]) / len, uz = (e[1] - a[1]) / len, p = (u, w) => [a[0] + ux * u - uz * w, a[1] + uz * u + ux * w], lo = y0 + (W.bot || 0), hi = y0 + top;
+      const ways = (W.items || []).filter(i => { if (i.k !== 'open' && i.k !== 'void' || i.r[1] - i.r[0] < .8) return false; const m = p((i.r[0] + i.r[1]) / 2, .3), g = level(m[0], m[1]) - y0; return i.r[2] < g + .6 && i.r[3] > g + 1.75; }).sort((q, w) => q.r[0] - w.r[0]);
+      let u = 0; for (const i of ways) { if (i.r[0] > u + .02) seg(p(u, 0), p(i.r[0], 0), lo, hi); u = Math.max(u, i.r[1]);
+        if (i.k === 'void') { const d = -Math.max(.5, !i.inside || i.inside === 'dark' ? (i.deep || 4) - .1 : .7), h = y0 + i.r[3] + .5; seg(p(i.r[0], 0), p(i.r[0], d), lo, h); seg(p(i.r[0], d), p(i.r[1], d), lo, h); seg(p(i.r[1], d), p(i.r[1], 0), lo, h); } }
+      if (len > u + .02) seg(p(u, 0), e, lo, hi);
     }
     const IP = L.kitParts.inPoly, at = (x, z) => G[Math.max(0, Math.min(h - 1, Math.floor((z - c[1]) / CELL))) * w + Math.max(0, Math.min(w - 1, Math.floor((x - c[0]) / CELL)))];
     return { at, level, y: (x, z, yRef) => { const y0 = level(x, z); let best = -1; for (const s of at(x, z).s) { const l = typeof s.lift === 'number' ? s.lift : s.lift.y + (x - s.lift.x) * s.lift.gx + (z - s.lift.z) * s.lift.gz; if (l > best && y0 + l < yRef + .55 && IP(x, z, s.poly) && !s.holes.some(o => IP(x, z, o))) best = l; } return y0 + Math.max(best, 0); } };
@@ -120,6 +125,8 @@
   };
   const unload = id => { const t = T.on.get(id); T.on.delete(id); if (T.trees) T.trees.reset(); for (const f of t.undo.reverse()) f(); for (const e of t.pieces) if (e.group) { L.scene.remove(e.group); e.group.traverse(o => { if (o.geometry) o.geometry.dispose(); const t = o.material && o.material.map; if (t && t.own) t.dispose(); });      // signs belong to their tile: free them with it
  } if (T.trees) T.trees.last = null; T.near.dirty(); recut(); T.sky = null; L.shadowDirty = true; };
+  // the old map's blocked squares count only where its building still stands: any loaded tile may have taken it away, also across its border
+  T.cleared = (x, z) => { for (const t of T.on.values()) if (inR(x, z, t.cut, 60) && t.spec.remove.some(r => L.kitParts.inPoly(x, z, r))) return true; return false; };
   T.at = (x, z) => { for (const t of T.on.values()) if (inR(x, z, t.cut)) return t; return null; };
   // called while the view moves: x, z = where you are; high = metres above the ground
   T.update = (x, z, high) => {

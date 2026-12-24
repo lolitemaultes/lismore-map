@@ -15,7 +15,7 @@
       const w = a > 26 ? Math.max(.35, Q.s * (a > 60 ? .7 : .86)) : a < 14 && now - Q.t > 5000 ? Math.min(1, Q.s * 1.12) : Q.s; if (Math.abs(w - Q.s) > .02) { if (w < Q.s) Q.t = now + 15000; Q.s = w; Q.use(); } } };
   const say = t => { const e = $('wkSay'); e.textContent = t; e.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { e.hidden = true; }, 1800); };
   const floor = (x, z, y) => { const t = L.tileMap.at(x, z); return t ? t.foot.y(x, z, y) : D.surface(x, z, y); };
-  const solid = (x, z) => { const t = L.tileMap.at(x, z); if (t && t.spec.remove.some(r => L.kitParts.inPoly(x, z, r))) return false; return !!D.solidAt(x, z); };
+  const solid = W.solidAt = (x, z) => !!D.solidAt(x, z) && !L.tileMap.cleared(x, z);
   // push out of walls and posts of the detailed tiles (a corner needs a few goes)
   const settle = p => {
     for (let n = 0; n < 4; n++) { const t = L.tileMap.at(p.x, p.z); if (!t) return; const c = t.foot.at(p.x, p.z); let hit = false;

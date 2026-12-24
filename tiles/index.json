@@ -7,5 +7,5 @@
 {"id": "26_23", "name": "Keen Street and Eggins Lane", "file": "tiles/26_23.png?v=a5675d25", "cut": [-1555, -765, -1395, -605], "start": [-1457.9, -678.3, -2.73], "done": false},
 {"id": "27_21", "name": "Keen, Zadoc and Coleman Streets", "file": "tiles/27_21.png?v=40073acc", "cut": [-1395, -1085, -1235, -925], "start": [-1299.3, -1034.2, -3.02], "done": false},
 {"id": "27_25", "name": "Dawson and Keen Streets south", "file": "tiles/27_25.png?v=9ee35786", "cut": [-1395, -445, -1235, -285], "start": [-1333.8, -328.2, -2.51], "done": false},
-{"id": "28_23", "name": "Dawson, Uralba and Woodlark Streets", "file": "tiles/28_23.png?v=5f58df0e", "cut": [-1235, -765, -1075, -605], "start": [-1154.3, -683.0, 2.95], "done": false}
+{"id": "28_23", "name": "Dawson, Uralba and Woodlark Streets", "file": "tiles/28_23.png?v=2d8cdf30", "cut": [-1235, -765, -1075, -605], "start": [-1154.3, -683.0, 2.95], "done": false}
 ]
