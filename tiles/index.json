@@ -1,6 +1,6 @@
 [
 {"id": "25_23", "name": "Magellan, Molesworth and Carrington Streets", "file": "tiles/25_23.png?v=1daab03c", "cut": [-1715, -765, -1555, -605], "start": [-1650.0, -655.0, 0.55], "done": false},
-{"id": "24_23", "name": "Art gallery and Spinks Park", "file": "tiles/24_23.png?v=282af60d", "cut": [-1875, -765, -1715, -605], "start": [-1745.9, -654.4, 1.28], "done": false},
+{"id": "24_23", "name": "Art gallery and Spinks Park", "file": "tiles/24_23.png?v=fde16ff2", "cut": [-1875, -765, -1715, -605], "start": [-1745.9, -654.4, 1.28], "done": false},
 {"id": "25_21", "name": "Bridge Street and Fawcett Bridge", "file": "tiles/25_21.png?v=3973eb1c", "cut": [-1715, -1085, -1555, -925], "start": [-1658.0, -974.1, 0.6], "done": false},
 {"id": "25_22", "name": "Molesworth Street north", "file": "tiles/25_22.png?v=f4f35820", "cut": [-1715, -925, -1555, -765], "start": [-1607.0, -862.0, 2.05], "done": false},
 {"id": "25_24", "name": "Lismore Central and Carrington Street", "file": "tiles/25_24.png?v=f46d6920", "cut": [-1715, -605, -1555, -445], "start": [-1677.6, -548.3, -0.75], "done": false},

@@ -6,13 +6,18 @@
   const MAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', ShiftLeft: 'run', ShiftRight: 'run', Space: 'up', KeyE: 'e', KeyQ: 'q', KeyC: 'c' };
   W.S = S; let last = 0, lodT = 0, kept = null, bob = 0, stick = [0, 0], drag = null, sp = 0, nameT = 0, eye = EYE, fov = 66, ground = true, air = 0, dip = 0, flySpeed = 22, hintT = 0; const V = { x: 0, y: 0, z: 0 };
   let prev = 0, camY = 0, camV = 0;
-  // Sharpness follows the computer: start light, measure real frame times, then sharpen or soften. 'Fast' and 'Sharp' fix it.
-  const Q = W.Q = { mode: 'auto', s: .7, avg: 0, n: 0, t: 0, idle: 0,
-    apply: (s, sky, soft) => { L.resScale = s; const q = L.kitSky && L.kitSky.l3_q.value; if (q) q.set(sky, soft); L.tileMap.far = s < .55 ? .6 : 1; if (L.resize) L.resize(); },
-    set: m => { Q.mode = m; Q.n = 0; Q.s = m === 'fast' ? .5 : m === 'sharp' ? 1 : .7; Q.use(); try { localStorage.setItem('l3walkq', m); } catch (e) { /* not kept */ } },
-    use: () => Q.apply(Q.s, Q.s < .55 ? 6 : Q.s < .85 ? 9 : 14, Q.s < .85 ? 0 : 1),
-    tick: (ms, now) => { if (Q.mode !== 'auto' || L.tileMap.busy || !W.flow || document.hidden || ms > 6000) { Q.n = 0; Q.avg = 0; return; } Q.n++; Q.avg += ms; if (Q.n < 24 && Q.avg < 1500 || Q.n < 2) return; const a = Q.avg / Q.n; Q.n = Q.avg = 0; Q.last = a;
-      const w = a > 26 ? Math.max(.35, Q.s * (a > 60 ? .7 : .86)) : a < 14 && now - Q.t > 5000 ? Math.min(1, Q.s * 1.12) : Q.s; if (Math.abs(w - Q.s) > .02) { if (w < Q.s) Q.t = now + 15000; Q.s = w; Q.use(); } } };
+  // Quality follows the computer: start fully sharp, measure real frame times. When it is too slow give up soft shadows and sky light first, picture size last and
+  // never below 80 % on a computer (the user: "now its blurry"). One hiccup changes nothing (the middle value counts), and a 60 Hz screen (16.7 ms) counts as fast enough to go back up.
+  const STEPS = [[1, 14, 1], [1, 9, 1], [1, 9, 0], [1, 6, 0], [.9, 6, 0], [.8, 6, 0], [.7, 6, 0], [.6, 6, 0]];      // picture size, sky samples, soft shadow edges
+  const Q = W.Q = { mode: 'auto', i: 0, s: 1, f: [], sum: 0, up: 0, rose: -1e9, wait: 5000, slow: 0, last: 0,
+    apply: (s, sky, soft) => { L.resScale = s; const q = L.kitSky && L.kitSky.l3_q.value; if (q) q.set(sky, soft); L.tileMap.far = s < .65 ? .6 : 1; if (L.resize) L.resize(); },
+    low: () => L.light ? 7 : 5,
+    set: m => { Q.mode = m; Q.f = []; Q.sum = 0; Q.i = m === 'fast' ? 7 : m === 'sharp' ? 0 : L.light ? 4 : 1; Q.use(); try { localStorage.setItem('l3walkq', m); } catch (e) { /* not kept */ } },
+    use: () => { const q = STEPS[Q.i]; Q.s = q[0]; Q.apply(q[0], q[1], q[2]); },
+    tick: (ms, now) => { if (Q.mode !== 'auto' || L.tileMap.busy || !W.flow || document.hidden || ms > 6000) { Q.f = []; Q.sum = 0; return; } Q.f.push(ms); Q.sum += ms; if (Q.f.length < 45 && Q.sum < 2500 || Q.f.length < 3) return;
+      const a = Q.f.sort((p, q) => p - q)[Q.f.length >> 1]; Q.f = []; Q.sum = 0; Q.last = a; Q.slow = a > 27 ? Q.slow + 1 : 0;
+      if (Q.slow > 1 && Q.i < Q.low()) { Q.slow = 0; if (now - Q.rose < 12000) Q.wait = Math.min(120000, Q.wait * 2); Q.i++; Q.up = now; Q.use(); }      // slow twice running; just after going up: wait longer before the next try
+      else if (a < 18.5 && Q.i > 0 && now - Q.up > Q.wait) { Q.i--; Q.up = Q.rose = now; Q.use(); } } };
   const say = t => { const e = $('wkSay'); e.textContent = t; e.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { e.hidden = true; }, 1800); };
   const floor = (x, z, y) => { const t = L.tileMap.at(x, z); return t ? t.foot.y(x, z, y) : D.surface(x, z, y); };
   const solid = W.solidAt = (x, z) => !!D.solidAt(x, z) && !L.tileMap.cleared(x, z);

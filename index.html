@@ -236,7 +236,7 @@ body.touch #dvDash { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script>window.L3BUILD = "20261224054455";</script>
+<script>window.L3BUILD = "20261224055902";</script>
 <script>/* js/util.js */
 // Shared helpers: diagnostics, loading packed data, terrain heights, device budget.
 window.L3 = { $: id => document.getElementById(id) };
@@ -1766,7 +1766,7 @@ void main() {
 <script src="kit/art_25_22_mole_w2.js?v=0484ef58"></script>
 <script src="kit/art_25_24.js?v=35c990aa"></script>
 <script src="kit/art_25_25.js?v=6a2f31d7"></script>
-<script src="kit/art_26_22.js?v=fa589d6f"></script>
+<script src="kit/art_26_22.js?v=459416ac"></script>
 <script src="kit/art_26_23_carrington.js?v=ae06f420"></script>
 <script src="kit/art_26_23_eggins.js?v=bac32aae"></script>
 <script src="kit/art_26_23_keen.js?v=57db8314"></script>
@@ -2831,7 +2831,7 @@ void main() {
 })(window.L3);
 
 </script>
-<script src="kit/walk.js?v=4e252f17"></script>
+<script src="kit/walk.js?v=2d3d4af0"></script>
 <script>/* js/app.js */
 // Boot, camera, flood fill, labels, building details, panel.
 (async function (L) {
@@ -3060,7 +3060,7 @@ void main() {
     function resize() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       // sharp on high-density screens, but never more pixels than a modest graphics card can fill (very large windows are drawn a little softer)
-      renderer.setPixelRatio((L.resScale || 1) * Math.min(devicePixelRatio || 1, L.light ? 1.5 : 2, Math.sqrt((L.walk && L.walk.on ? .4 : 1) * (L.light ? 3.2e6 : 6.5e6) / Math.max(1, w * h))));
+      renderer.setPixelRatio((L.resScale || 1) * Math.min(devicePixelRatio || 1, L.light ? 1.5 : 2, Math.sqrt((L.walk && L.walk.on ? .64 : 1) * (L.light ? 3.2e6 : 6.5e6) / Math.max(1, w * h))));
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); L.draw();
     }
     L.resize = resize; addEventListener('resize', resize);
