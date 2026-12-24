@@ -19,4 +19,6 @@
   // cut-out alpha mesh of the gate leaves: welded squares
   ART.t26_25_gate=(g,W,H,r,s)=>{g.strokeStyle=s.c_||'#8f9a88';g.lineWidth=Math.max(1,W*.004);const p=s.p_||22;for(let x=0;x<=W;x+=p){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}for(let y=0;y<=H;y+=p){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}};
   ART.t26_25_patbrick=(g,W,H,r,s)=>{};
+  // speed limit: black figures in a red ring on white
+  ART.t26_25_ring=(g,W,H,r,s)=>{g.fillStyle='#f0f0ec';g.fillRect(0,0,W,H);const R=Math.min(W,H)*.42;g.strokeStyle='#c22b2d';g.lineWidth=R*.2;g.beginPath();g.arc(W/2,H/2,R,0,6.2832);g.stroke();g.fillStyle='#1c1d1f';g.textAlign='center';g.textBaseline='middle';g.font='bold '+R*1.05+'px Liberation Sans, Arial, sans-serif';g.fillText(s.n_||'',W/2,H/2+R*.04);};
 })(window.L3);
