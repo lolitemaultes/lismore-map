@@ -1,7 +1,12 @@
 // Signs of tile 26_22 (Woodlark Street), drawn by hand from what can be read in the photos; no photo pixels.
 (function (L) {
   'use strict';
-  const { ART, rnd, speck } = L.kitParts;
+  const { ART, rnd, speck, SURF, canvas, toTex, relief } = L.kitParts;
+  // washed-aggregate paving (Keen Street): pebbles of 4 to 11 mm in pale cement, light, brown and dark ones mixed; tinted by the vertex colour
+  SURF.t26_22_agg = () => { const N = 1024, c = canvas(N, N), h = canvas(N, N), g = c.getContext('2d'), q = h.getContext('2d'), r = rnd(83); g.fillStyle = '#d4d2cd'; g.fillRect(0, 0, N, N); q.fillStyle = '#555'; q.fillRect(0, 0, N, N);
+    for (let i = 0; i < 24000; i++) { const x = r() * N, y = r() * N, R = 1.5 + r() * 2.6, k = r(), v = k < .16 ? 95 + r() * 60 : k < .5 ? 185 + r() * 40 : 225 + r() * 30, w = .965 + .035 * r(), a = r() * 3, e = .6 + .35 * r(), z = 130 + r() * 110 | 0; for (const [m, f] of [[g, `rgb(${v | 0},${v * w | 0},${v * w * w | 0})`], [q, `rgb(${z},${z},${z})`]]) { m.fillStyle = f; m.beginPath(); m.ellipse(x, y, R, R * e, a, 0, 7); m.fill(); } }
+    return { map: toTex(c, true), normalMap: relief(h, .8), size: [1.7, 1.7], rough: .93 }; };
+
   const blot = (g, W, H, n, R, col, a, r) => { g.save(); g.globalAlpha = a; g.fillStyle = col; for (let i = 0; i < n; i++) { const x = r() * W, y = r() * H, q = R * (.4 + r()); for (const k of [1, .75, .5]) { g.beginPath(); g.ellipse(x, y, q * k, q * k * .7, r() * 3, 0, 7); g.fill(); } } g.restore(); };
   const T = (g, t, x, y, h, c, o) => { o = o || {}; g.save(); g.font = `${o.st || 'bold'} ${h}px ${o.f || 'Arial, sans-serif'}`; g.textAlign = o.al || 'center'; g.textBaseline = 'middle'; g.translate(x, y); if (o.rot) g.rotate(o.rot); const w = g.measureText(t).width; if (o.w && (w > o.w || o.fit)) g.scale(o.w / w, 1); if (o.ln) { g.strokeStyle = o.ln; g.lineWidth = h * (o.lw || .14); g.lineJoin = 'round'; g.strokeText(t, 0, 0); } g.fillStyle = c; g.fillText(t, 0, 0); g.restore(); };
   const bg = (g, W, H, c) => { g.fillStyle = c; g.fillRect(0, 0, W, H); }, SER = 'Georgia, serif', SCR = '"Segoe Script", "Brush Script MT", cursive';
