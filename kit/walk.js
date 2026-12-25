@@ -16,7 +16,7 @@
     use: () => { const q = STEPS[Q.i], T = L.tileMap, O = ['light', 'medium', 'high'], k = O[Math.max(0, O.indexOf(Q.mode === 'sharp' && !L.light ? 'high' : T.pickLevel()) - q[3])]; if (T.level !== k) T.setLevel(k); Q.s = q[0]; Q.still = false; Q.apply(q[0], q[1], q[2]); },
     // standing still with a smaller picture: one in full size
     rest: () => { if (W.flow) { clearTimeout(Q.resting); Q.resting = 0; if (Q.still) Q.use(); } else if (!Q.resting && !Q.still && Q.s < 1 && Q.mode === 'auto') Q.resting = setTimeout(() => { Q.resting = 0; if (W.on && !W.flow && !document.hidden) { const q = STEPS[Q.i]; Q.still = true; Q.apply(1, q[1], q[2]); L.draw(); } }, 700); },
-    tick: (ms, now) => { if (Q.mode !== 'auto' || L.tileMap.busy || !W.flow || document.hidden || ms > 6000) { Q.f = []; Q.sum = 0; return; } Q.f.push(ms); Q.sum += ms; if (Q.f.length < 45 && Q.sum < 2500 || Q.f.length < 3) return;
+    tick: (ms, now) => { if (Q.mode !== 'auto' || L.tileMap.busy || !(W.flow || D.on) || document.hidden || ms > 6000) { Q.f = []; Q.sum = 0; return; } Q.f.push(ms); Q.sum += ms; if (Q.f.length < 45 && Q.sum < 2500 || Q.f.length < 3) return;
       const a = Q.f.sort((p, q) => p - q)[Q.f.length >> 1]; Q.f = []; Q.sum = 0; Q.last = a; Q.slow = a > 27 ? Q.slow + 1 : 0;
       if (Q.slow > 1 && Q.i < Q.low()) { Q.slow = 0; if (now - Q.rose < 12000) Q.wait = Math.min(120000, Q.wait * 2); Q.i++; Q.up = now; Q.use(); }      // slow twice running; just after going up: wait longer before the next try
       else if (a < 18.5 && Q.i > 0 && now - Q.up > Q.wait) { Q.i--; Q.up = Q.rose = now; Q.use(); } } };
@@ -35,10 +35,11 @@
       for (const q of c.p) { const ex = p.x - q[0], ez = p.z - q[1], d = Math.hypot(ex, ez), r = q[2] + R; if (d < r && d > 1e-5) { p.x += ex / d * (r - d); p.z += ez / d * (r - d); hit = true; } }
       if (!hit) return; } };
   const crossed = (ax, az, bx, bz) => { const t = L.tileMap.at(bx, bz); if (!t) return false; for (const w of t.foot.at(bx, bz).w) { if (w[4] > S.y + 1.7 || w[5] < S.y + .45) continue; const f = (x, z) => (w[2] - w[0]) * (z - w[1]) - (w[3] - w[1]) * (x - w[0]), g = (x, z) => (bx - ax) * (z - az) - (bz - az) * (x - ax); if (f(ax, az) * f(bx, bz) < 0 && g(w[0], w[1]) * g(w[2], w[3]) < 0) return true; } return false; };
+  let held = false, fresh = false, noted = 0; const wait4 = () => { const n = performance.now(); if (n - noted > 900) { noted = n; say('Loading this street, one moment'); } W.t0 = n; };
   const step = (mx, mz) => { const n = Math.max(1, Math.ceil(Math.hypot(mx, mz) / .12)); mx /= n; mz /= n;
-    for (let i = 0; i < n; i++) for (const [dx, dz] of [[mx, 0], [0, mz]]) { const p = { x: S.x + dx, z: S.z + dz }; settle(p); const was = solid(S.x, S.z); if (!was && solid(p.x, p.z) || crossed(S.x, S.z, p.x, p.z) || floor(p.x, p.z, S.y) > S.y + .6) continue; S.x = p.x; S.z = p.z; } };
+    for (let i = 0; i < n; i++) for (const [dx, dz] of [[mx, 0], [0, mz]]) { const p = { x: S.x + dx, z: S.z + dz }; settle(p); if (L.tileMap.hold(p.x, p.z)) { wait4(); V.x = V.z = 0; return; } const was = solid(S.x, S.z); if (!was && solid(p.x, p.z) || crossed(S.x, S.z, p.x, p.z) || floor(p.x, p.z, S.y) > S.y + .6) continue; S.x = p.x; S.z = p.z; } };
   W.why = (dx, dz) => { const p = { x: S.x + dx, z: S.z + dz }, o = { x: p.x, z: p.z }; settle(p); const f = floor(p.x, p.z, S.y); return solid(p.x, p.z) ? 'old map' : crossed(S.x, S.z, p.x, p.z) ? 'crossing a wall' : f > S.y + .6 ? 'ground ' + (f - S.y).toFixed(2) + ' m higher' : Math.hypot(p.x - o.x, p.z - o.z) > .01 ? 'pushed back by a wall or post' : 'free'; };      // for the checking tools
-  W.setFly = on => { if (W.fly === on) return; W.fly = on; S.vy = 0; ground = false; air = 9; if (!on) { V.y = 0; S.y -= 0; } $('wkFly').setAttribute('aria-pressed', on); $('wkJump').textContent = on ? 'Up' : 'Jump'; $('wkDown').hidden = !on; $('wkHelp').textContent = on ? HELP[1] : HELP[0]; delete $('wkHelp').dataset.seen; clearTimeout(W.ht); W.ht = setTimeout(() => { $('wkHelp').dataset.seen = 1; }, 3500); say(on ? 'Noclip on' : 'Noclip off'); W.t0 = performance.now(); L.draw(); };
+  W.setFly = on => { if (W.fly === on) return; W.fly = on; fresh = W.again = false; S.vy = 0; ground = false; air = 9; if (!on) { V.y = 0; S.y -= 0; } $('wkFly').setAttribute('aria-pressed', on); $('wkJump').textContent = on ? 'Up' : 'Jump'; $('wkDown').hidden = !on; $('wkHelp').textContent = on ? HELP[1] : HELP[0]; delete $('wkHelp').dataset.seen; clearTimeout(W.ht); W.ht = setTimeout(() => { $('wkHelp').dataset.seen = 1; }, 3500); say(on ? 'Noclip on' : 'Noclip off'); W.t0 = performance.now(); L.draw(); };
   const HELP = ['W A S D to walk, Shift to sprint, Space to jump, C to crouch, V for noclip. Click to look around, Esc to let go.', 'Noclip: W A S D to fly, Space or E up, Q or C down, Shift much faster, wheel changes speed, V to land.'];
   W.frame = now => {
     let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 1 / 60; dt = Math.min(dt, .25);
@@ -50,7 +51,10 @@
       V.x += ((dx * f - n * s) * a - V.x) * e; V.z += ((dz * f + c * s) * a - V.z) * e; V.y += (dy * f * a + up * v * .7 - V.y) * e;
       const hx = L.EX / 2 - 40, hz = L.EZ / 2 - 40; S.x = Math.max(-hx, Math.min(hx, S.x + V.x * dt)); S.z = Math.max(-hz, Math.min(hz, S.z + V.z * dt)); S.y = Math.max(-20, Math.min(1500, S.y + V.y * dt));
       g = L.groundAt(S.x, S.z); sp = Math.hypot(V.x, V.y, V.z); if (keys.run && sp > 5) wantFov = 76; y = S.y + EYE;
+    } else if (L.tileMap.hold(S.x, S.z)) {                        // after a jump: the ground of this block is still on its way
+      held = true; wait4(); V.x = V.y = V.z = S.vy = sp = 0; g = S.y; ground = true; camV = camY = S.y; y = camY + eye;
     } else {
+      if (held || W.again) { const top = fresh; held = W.again = false; if (top) W.go(S.x, S.z); else S.y = Math.max(S.y, floor(S.x, S.z, S.y + 3)); } fresh = false;
       const low = !!keys.c, sprint = keys.run && f > .1 && !low, v = (low ? 1.1 : sprint ? 6.4 : 2.3) * k, e = 1 - Math.exp(-dt * (ground ? 11 : 2.2));      // little steering in the air
       V.x += ((c * f - n * s) * v - V.x) * e; V.z += ((n * f + c * s) * v - V.z) * e;
       const ox = S.x, oz = S.z; if (Math.hypot(V.x, V.z) > .02) step(V.x * dt, V.z * dt);
@@ -71,7 +75,7 @@
     if (now - nameT > 500) { nameT = now; $('wkStreet').textContent = D.streetAt(S.x, S.z) || ''; const t = L.tileMap.list.find(q => S.x > q.cut[0] && S.x < q.cut[2] && S.z > q.cut[1] && S.z < q.cut[3]); $('wkTile').textContent = t ? t.name + (t.done ? ' (finished)' : ' (detailed, still being worked on)') : 'Older map: this part is not rebuilt yet'; }
     W.flow = (m > .05 || turn || sp > .02 || !W.fly && !ground || dip > .002 || Math.abs(camY - S.y) > .002 && !W.fly || Math.abs(fov - wantFov) > .05 || Math.abs(eye - wantEye) > .004 || keys.up || keys.e || keys.q || L.tileMap.busy || now - W.t0 < 6000); Q.rest(); if (W.flow) L.draw();
   };
-  W.go = (x, z, yaw) => { S.x = x; S.z = z; S.y = L.groundAt(x, z) + 3; S.vy = 0; if (yaw !== undefined) S.yaw = yaw; S.pitch = 0; for (let i = 0; i < 60 && solid(S.x, S.z); i++) { const a = i * 2.4; S.x = x + Math.cos(a) * i * .4; S.z = z + Math.sin(a) * i * .4; } S.y = floor(S.x, S.z, S.y); V.x = V.y = V.z = 0; ground = true; camY = camV = S.y; W.t0 = performance.now(); lodT = 0; if (W.on) L.draw(); };
+  W.go = (x, z, yaw) => { fresh = true; W.again = false; const pitch = S.pitch; S.x = x; S.z = z; S.y = L.groundAt(x, z) + 3; S.vy = 0; if (yaw !== undefined) { S.yaw = yaw; S.pitch = 0; } else S.pitch = pitch; for (let i = 0; i < 60 && solid(S.x, S.z); i++) { const a = i * 2.4; S.x = x + Math.cos(a) * i * .4; S.z = z + Math.sin(a) * i * .4; } S.y = floor(S.x, S.z, S.y); V.x = V.y = V.z = 0; ground = true; camY = camV = S.y; W.t0 = performance.now(); lodT = 0; if (W.on) L.draw(); };
   W.start = () => {
     if (W.on) return; W.setFly(false); if (D.on) D.stop(); const c = L.camera; kept = { near: c.near, far: c.far, fov: c.fov }; W.on = true; L.controls.enabled = false; document.body.classList.add('walking');
     for (const id of ['sheet', 'head', 'info', 'labels']) $(id).hidden = true; $('wk').hidden = false; if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch'); if (L.setLevel) L.setLevel(0);
@@ -81,6 +85,10 @@
   };
   W.stop = () => { if (!W.on) return; W.on = false; if (document.pointerLockElement) document.exitPointerLock(); for (const k in keys) keys[k] = false; stick = [0, 0]; L.controls.enabled = true; document.body.classList.remove('walking'); $('wk').hidden = true; for (const id of ['sheet', 'head', 'labels']) $(id).hidden = false; const c = L.camera; c.near = 3; c.far = 45000; c.fov = 42; c.updateProjectionMatrix(); L.U.fogNear.value = 6000; L.U.fogFar.value = 30000; L.treeLod = null; L.shadowR = 0; L.tileMap.trees.reset(); L.tileMap.near.stop(); Q.apply(1, 16, 1); L.controls.target.set(S.x, S.y, S.z); c.position.set(S.x - 90, S.y + 110, S.z + 150); L.controls.update(); L.shadowDirty = true; L.lodSoon(); L.draw(); };
   const look = (dx, dy) => { S.yaw += dx * .0023; S.pitch = Math.max(-1.45, Math.min(1.45, S.pitch - dy * .0023)); L.draw(); };
+  { const on = D.start, off = D.stop, each = D.frame; let was = 0;
+    D.start = s => { const had = D.on; on(s); if (D.on && !had) { was = 0; Q.f = []; Q.sum = 0; Q.use(); } };
+    D.stop = () => { const had = D.on; off(); if (had) Q.apply(1, 16, 1); };
+    D.frame = t => { each(t); if (was) Q.tick(t - was, t); was = t; }; }
   W.init = () => {
     const cv = $('scene'), hide = () => { $('wkHelp').dataset.seen = 1; };
     addEventListener('keydown', e => { if (!W.on || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = MAP[e.code]; if (k) { keys[k] = true; e.preventDefault(); hide(); L.draw(); } });

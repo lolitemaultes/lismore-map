@@ -236,7 +236,7 @@ body.touch #dvDash { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script>window.L3BUILD = "20261225010330";</script>
+<script>window.L3BUILD = "20261225012320";</script>
 <script>/* js/util.js */
 // Shared helpers: diagnostics, loading packed data, terrain heights, device budget.
 window.L3 = { $: id => document.getElementById(id) };
@@ -1412,7 +1412,7 @@ void main() {
     const m = new THREE.Mesh(g, mats);
     m.scale.set(P.head.qxy, P.head.qz, P.head.qxy); m.renderOrder = 3; m.userData.part = pi;
     m.visible = L.$('tB').checked;
-    L.scene.add(m); L.bMeshes.push(m); splitMesh(m); L.shadowDirty = true;
+    L.scene.add(m); L.bMeshes.push(m); splitMesh(m); if (L.onBuildingPart) L.onBuildingPart(m); L.shadowDirty = true;
     L.refreshConsumers();
   };
   // Walls photographed from the street (Mapillary): a thin textured skin in front of the generated wall.
@@ -1766,12 +1766,12 @@ void main() {
 })(window.L3);
 
 </script>
-<script>window.L3FILES = {"work": "kit/tilework.js?v=f99d4db8", "three": "lib/three.min.js", "kit": ["kit/kit.js?v=4f47a011", "kit/art.js?v=ebb616fa", "kit/art_24_21.js?v=ec699e6c", "kit/art_24_23.js?v=a7153d64", "kit/art_24_24.js?v=bc56ac91", "kit/art_24_25.js?v=be32c5fd", "kit/art_24_26.js?v=269e144e", "kit/art_25_21.js?v=7494668a", "kit/art_25_22.js?v=5c5faa08", "kit/art_25_22_mole_n.js?v=6442e574", "kit/art_25_22_mole_rear.js?v=1bb592b1", "kit/art_25_22_mole_s.js?v=065c8e2b", "kit/art_25_22_mole_w1.js?v=75e9fe23", "kit/art_25_22_mole_w2.js?v=0484ef58", "kit/art_25_24.js?v=f4273e97", "kit/art_25_25.js?v=2607f860", "kit/art_25_26.js?v=062c8d4d", "kit/art_26_21.js?v=0995e54a", "kit/art_26_22.js?v=f7215fa7", "kit/art_26_23_carrington.js?v=ae06f420", "kit/art_26_23_eggins.js?v=8cd5f5d4", "kit/art_26_23_keen.js?v=ea332ec6", "kit/art_26_23_keen_e.js?v=63fb795a", "kit/art_26_23_magellan.js?v=3762da9d", "kit/art_26_24.js?v=e1d2cb7d", "kit/art_26_25.js?v=2061f239", "kit/art_26_26.js?v=8ac3fc7c", "kit/art_27_22.js?v=9473a2f8", "kit/art_27_23.js?v=2f59fda5", "kit/art_27_24.js?v=7aadb106", "kit/art_27_25.js?v=1d090bb0", "kit/art_27_25_brake.js?v=23638c51", "kit/art_27_25_dawson.js?v=6765538c", "kit/art_27_25_shell.js?v=42feee9c", "kit/art_27_25_show.js?v=26cb63ce", "kit/art_27_26.js?v=0f23cbb1", "kit/art_28_21.js?v=d308a99c", "kit/art_28_22.js?v=3087d50c", "kit/art_28_23.js?v=5b78665a", "kit/art_bankside.js?v=4594162a", "kit/art_bankside.js?v=4594162a", "kit/art_carrington_east.js?v=b8604aa8", "kit/art_carrington_east.js?v=b8604aa8", "kit/art_corner_row.js?v=5567cc2b", "kit/art_corner_row.js?v=5567cc2b", "kit/art_magellan_far.js?v=5197f6da", "kit/art_magellan_far.js?v=5197f6da", "kit/art_magellan_south.js?v=c6e8cf18", "kit/art_magellan_south.js?v=c6e8cf18", "kit/art_molesworth_north.js?v=93f50de8", "kit/art_molesworth_north.js?v=93f50de8", "kit/art_molesworth_south.js?v=0ceb0d79", "kit/art_molesworth_south.js?v=0ceb0d79", "kit/art_molesworth_west.js?v=3b2828f3", "kit/art_molesworth_west.js?v=3b2828f3", "kit/art_t27_court.js?v=78eceee3", "kit/art_t27_court.js?v=78eceee3", "kit/art_t27_east.js?v=d87b82d6", "kit/art_t27_east.js?v=d87b82d6", "kit/art_t27_keen.js?v=9968f373", "kit/art_t27_keen.js?v=9968f373", "kit/art_t27_palms.js?v=92eeb561", "kit/art_t27_palms.js?v=92eeb561", "kit/art_t27_zadoc.js?v=c96597da", "kit/art_t27_zadoc.js?v=c96597da", "kit/art_tursa.js?v=ec239ae3", "kit/art_tursa.js?v=ec239ae3", "kit/builder.js?v=d77d8f9d", "kit/things.js?v=42b65c66"]};</script>
+<script>window.L3FILES = {"work": "kit/tilework.js?v=540b224a", "three": "lib/three.min.js", "kit": ["kit/kit.js?v=4f47a011", "kit/art.js?v=ebb616fa", "kit/art_24_21.js?v=ec699e6c", "kit/art_24_23.js?v=a7153d64", "kit/art_24_24.js?v=be27d7ae", "kit/art_24_25.js?v=be32c5fd", "kit/art_24_26.js?v=269e144e", "kit/art_25_21.js?v=7494668a", "kit/art_25_22.js?v=5c5faa08", "kit/art_25_22_mole_n.js?v=6442e574", "kit/art_25_22_mole_rear.js?v=1bb592b1", "kit/art_25_22_mole_s.js?v=065c8e2b", "kit/art_25_22_mole_w1.js?v=75e9fe23", "kit/art_25_22_mole_w2.js?v=0484ef58", "kit/art_25_24.js?v=f4273e97", "kit/art_25_25.js?v=2607f860", "kit/art_25_26.js?v=062c8d4d", "kit/art_26_21.js?v=0995e54a", "kit/art_26_22.js?v=f7215fa7", "kit/art_26_23_carrington.js?v=ae06f420", "kit/art_26_23_eggins.js?v=8cd5f5d4", "kit/art_26_23_keen.js?v=ea332ec6", "kit/art_26_23_keen_e.js?v=63fb795a", "kit/art_26_23_magellan.js?v=3762da9d", "kit/art_26_24.js?v=e1d2cb7d", "kit/art_26_25.js?v=2061f239", "kit/art_26_26.js?v=8ac3fc7c", "kit/art_27_22.js?v=9473a2f8", "kit/art_27_23.js?v=2f59fda5", "kit/art_27_24.js?v=7aadb106", "kit/art_27_25.js?v=1d090bb0", "kit/art_27_25_brake.js?v=23638c51", "kit/art_27_25_dawson.js?v=6765538c", "kit/art_27_25_shell.js?v=42feee9c", "kit/art_27_25_show.js?v=26cb63ce", "kit/art_27_26.js?v=0f23cbb1", "kit/art_28_21.js?v=d308a99c", "kit/art_28_22.js?v=3087d50c", "kit/art_28_23.js?v=5b78665a", "kit/art_bankside.js?v=4594162a", "kit/art_bankside.js?v=4594162a", "kit/art_carrington_east.js?v=b8604aa8", "kit/art_carrington_east.js?v=b8604aa8", "kit/art_corner_row.js?v=5567cc2b", "kit/art_corner_row.js?v=5567cc2b", "kit/art_magellan_far.js?v=5197f6da", "kit/art_magellan_far.js?v=5197f6da", "kit/art_magellan_south.js?v=c6e8cf18", "kit/art_magellan_south.js?v=c6e8cf18", "kit/art_molesworth_north.js?v=93f50de8", "kit/art_molesworth_north.js?v=93f50de8", "kit/art_molesworth_south.js?v=0ceb0d79", "kit/art_molesworth_south.js?v=0ceb0d79", "kit/art_molesworth_west.js?v=3b2828f3", "kit/art_molesworth_west.js?v=3b2828f3", "kit/art_t27_court.js?v=78eceee3", "kit/art_t27_court.js?v=78eceee3", "kit/art_t27_east.js?v=d87b82d6", "kit/art_t27_east.js?v=d87b82d6", "kit/art_t27_keen.js?v=9968f373", "kit/art_t27_keen.js?v=9968f373", "kit/art_t27_palms.js?v=92eeb561", "kit/art_t27_palms.js?v=92eeb561", "kit/art_t27_zadoc.js?v=c96597da", "kit/art_t27_zadoc.js?v=c96597da", "kit/art_tursa.js?v=ec239ae3", "kit/art_tursa.js?v=ec239ae3", "kit/builder.js?v=d77d8f9d", "kit/things.js?v=42b65c66"]};</script>
 <script src="kit/kit.js?v=4f47a011"></script>
 <script src="kit/art.js?v=ebb616fa"></script>
 <script src="kit/art_24_21.js?v=ec699e6c"></script>
 <script src="kit/art_24_23.js?v=a7153d64"></script>
-<script src="kit/art_24_24.js?v=bc56ac91"></script>
+<script src="kit/art_24_24.js?v=be27d7ae"></script>
 <script src="kit/art_24_25.js?v=be32c5fd"></script>
 <script src="kit/art_24_26.js?v=269e144e"></script>
 <script src="kit/art_25_21.js?v=7494668a"></script>
@@ -1836,8 +1836,8 @@ void main() {
 <script src="kit/art_tursa.js?v=ec239ae3"></script>
 <script src="kit/builder.js?v=d77d8f9d"></script>
 <script src="kit/things.js?v=42b65c66"></script>
-<script src="kit/tilework.js?v=f99d4db8"></script>
-<script src="kit/tiles.js?v=8560f925"></script>
+<script src="kit/tilework.js?v=540b224a"></script>
+<script src="kit/tiles.js?v=e04d66a9"></script>
 <script>/* js/car.js */
 // The car for the drive view: an original five-door hatchback, 4.26 m long, built here from curves (no outside model).
 // The body is one smooth skin lofted through cross-sections; glass, lamps, grille, seams and trim are drawn on it by the
@@ -2307,7 +2307,7 @@ void main() {
       }
     }
     for (const m of L.terrainMeshes) {
-      const g = m.geometry, pa = g.attributes.position, it = pa.itemSize, A = pa.array, ix = g.index.array, ox = m.position.x, oz = m.position.z, sy = m.scale.y;
+      const g = m.userData.fine || m.geometry, pa = g.attributes.position, it = pa.itemSize, A = pa.array, ix = g.index.array, ox = m.position.x, oz = m.position.z, sy = m.scale.y;
       let bb = m.userData.bb;
       if (!bb) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let k = 0; k < pa.count; k++) { const vx = A[k * it], vz = A[k * it + 2]; if (vx < a) a = vx; if (vx > b) b = vx; if (vz < c) c = vz; if (vz > d) d = vz; }
         bb = m.userData.bb = [a + ox, b + ox, c + oz, d + oz]; }
@@ -2767,6 +2767,8 @@ void main() {
     let dt = (now - last) / 1000; last = now;
     if (!(dt > 0) || dt > 0.25) dt = 1 / 60;
     readInput();
+    const T = L.tileMap, here = T && T.hold && T.hold(S.x, S.z), far = 4 + Math.abs(S.vx) * 0.25, way = S.vx < 0 ? -1 : 1;      // the ground here or just ahead is still on its way: the car waits and then goes on at the same speed
+    if (here || T && T.hold && T.hold(S.x + Math.cos(S.yaw) * far * way, S.z + Math.sin(S.yaw) * far * way)) { acc = -dt; D.held = here ? 2 : D.held || 1; if (now - (D.told || 0) > 900) { D.told = now; say('Loading this street, one moment', 1200); } } else if (D.held) { if (D.held === 2) placeClear(S.x, S.z, S.yaw); D.held = 0; }
     acc = Math.min(acc + dt, 0.1);
     while (acc >= H) { step(H, inp); acc -= H; }
     if (S.wet > 0.6) { say('In the river. Back on the road.', 2600); D.reset(); }
@@ -2901,7 +2903,7 @@ void main() {
 })(window.L3);
 
 </script>
-<script src="kit/walk.js?v=31b8f06c"></script>
+<script src="kit/walk.js?v=18ed5d2e"></script>
 <script>/* js/app.js */
 // Boot, camera, flood fill, labels, building details, panel.
 (async function (L) {
