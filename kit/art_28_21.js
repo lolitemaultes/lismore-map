@@ -37,7 +37,7 @@
   A('forsale',(g,W,H)=>{ fill(g,W,H,'#e8e8e6'); rc(g,0,0,W,H*.58,'#27408f'); T(g,'FOR',W/2,H*.17,H*.15,'#fff',AR,{w:W*.52}); T(g,'SALE',W/2,H*.38,H*.15,'#fff',AR,{w:W*.7}); });
   A('num8',(g,W,H)=>{ fill(g,W,H,'#26282b'); T(g,'8',W/2,H*.52,H*.8,'#e9e9e5',AR); });
   A('hertz',(g,W,H)=>{ fill(g,W,H,'#d9b32e'); T(g,'Hertz',W*.5,H*.46,H*.62,'#3a3a34',AR,{style:'italic bold',w:W*.24}); rc(g,W*.39,H*.8,W*.21,H*.09,'#e6e4da'); });
-  A('thrifty',(g,W,H)=>{ fill(g,W,H,'#2f66d0'); T(g,'Thrifty',W*.47,H*.4,H*.5,'#fff',AR,{style:'italic bold',w:W*.27}); T(g,'CAR AND TRUCK RENTAL',W*.49,H*.76,H*.13,'#fff',AR,{w:W*.2}); });
+  A('thrifty',(g,W,H)=>{ fill(g,W,H,'#2f66d0'); ART.brandmark(g,'thrifty',W*.377,H*.166,W*.293,H*.53,{c:'#eef1f6'}); T(g,'CAR AND',W*.527,H*.65,H*.1,'#fff',AR,{w:W*.105}); T(g,'TRUCK RENTAL',W*.57,H*.79,H*.1,'#fff',AR,{w:W*.19}); });
   A('rental',(g,W,H)=>{ fill(g,W,H,'#e8e8e4'); rc(g,0,0,W,H*.3,'#1f5fae'); T(g,'CAR & TRUCK',W/2,H*.5,H*.2,'#1f3f7a',AR,{w:W*.8}); T(g,'RENTAL',W/2,H*.76,H*.2,'#1f3f7a',AR,{w:W*.6}); });
   A('noentry',(g,W,H)=>{ g.clearRect(0,0,W,H); fill(g,W,H,'#efefec'); circ(g,W/2,H/2,W*.46,'#c22a2e'); rc(g,W*.12,H*.42,W*.76,H*.16,'#efefec'); T(g,'NO',W/2,H*.27,H*.17,'#efefec'); T(g,'ENTRY',W/2,H*.73,H*.15,'#efefec',AR,{w:W*.5}); });
   A('grille',(g,W,H)=>{ fill(g,W,H,'#3f4a5a'); g.strokeStyle='#c3c6c8'; g.lineWidth=W*.022; const s=W/9; for(let x=-H;x<W+H;x+=s){ g.beginPath(); g.moveTo(x,0); g.lineTo(x+H,H); g.moveTo(x+H,0); g.lineTo(x,H); g.stroke(); } });

@@ -183,7 +183,7 @@
     for (const q of T.on.values()) { let whole = true;
       for (const c of q.cells) { const d = c.d = boxD(c, eye.x, eye.z, eye.y), da = Math.min(d, boxD(c, fx, fz, eye.y)), far = !!c.forms[2], l = c.want = d < lv.l0 + (c.shown === 0 ? 8 : 0) ? 0 : d < lv.l1 + (c.shown === 1 ? 20 : 0) || !far ? 1 : 2, has = k => c.forms[k] || c.asked[k];
         if (!high && q.foot && (c.bad || 0) < 3) { if (da < lv.l0 + 22) { if (!has(0)) { if (!has(1) && d >= lv.l0) wants.push([da + back(c, d), c, 1]); else wants.push([da + 5 + back(c, d), c, 0]); } } else if ((da < lv.l1 + 50 || !far) && !has(1)) wants.push([da + back(c, d), c, 1]); }
-        if (d < lv.first && best(c, l) !== l && (c.bad || 0) < 3 && !(over && d > lv.l0 && best(c, l) >= 0)) { missing++; if (l === 0) close++; } if (best(c, 1) < 0 && (c.bad || 0) < 3) whole = false; }
+        if (d < lv.first && best(c, l) !== l && !(l === 1 && best(c, 1) === 0) && (c.bad || 0) < 3 && !(over && d > lv.l0 && best(c, l) >= 0)) { missing++; if (l === 0) close++; } if (best(c, 1) < 0 && (c.bad || 0) < 3) whole = false; }
       if (!q.live && whole && !q.opening) { q.opening = true; openUp(q); } }
     wants.sort((a, b) => a[0] - b[0]); const full = T.bytes > lv.mb * .92; for (const [far, c, k0] of wants) { let k = k0; if (full) { if (c.want === 2 && best(c, 1) >= 0 || c.forms[c.want] || c.asked[c.want] || T.bytes > lv.mb * 1.2 && c.d > lv.l0) continue; k = c.want; }      // little room: only what this place really shows, nothing ahead of time
       if (!crew.list.some(w => w.open < (far < 60 ? 2 : 1) + Math.min(2, pace / 150 | 0))) break; ask(c, k); }
