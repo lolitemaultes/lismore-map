@@ -9,6 +9,7 @@
     [[.04,.3,.24],[.05,.75,.24],[.4,.12,.2],[.62,.14,.2],[.9,.12,.24],[.98,.42,.22],[.92,.72,.24],[.58,.72,.2],[.32,.3,.2],[.16,.98,.2],[.4,1.0,.2],[.6,1.02,.22],[.8,1.0,.22],[1,1,.2],[.17,.27,.26],[.46,.74,.24],[.22,.64,.23,1],[.72,.5,.34,1]].forEach(a=>t(...a));
     g.fillStyle='#e8ece8'; g.fillRect(W*.05,H*.05,W*.075,H*.17); g.fillStyle='#1f3f7f'; g.fillRect(W*.055,H*.058,W*.065,H*.15); T(g,'ALDI',W*.0875,H*.175,H*.04,'#fff',W*.05,{fit:1}); T(g,'Good different.',W*.27,H*.12,H*.075,'#f3e6e0',W*.24,{st:'400',fit:1}); };
   // words running down a feather flag: top of the flag at the left end of the picture
+  ART.t27_26_chev=(g,W,H,r,s)=>{ const c=s.cols||['#c5302b','#efece4'], b=W/6, d=H*.42; g.save(); if(s.flip){ g.translate(W,0); g.scale(-1,1); } g.fillStyle=c[1]; g.fillRect(0,0,W,H); g.fillStyle=c[0]; for(let i=-2;i<7;i+=2){ const x=i*b; g.beginPath(); g.moveTo(x,0); g.lineTo(x+b,0); g.lineTo(x+b+d,H/2); g.lineTo(x+b,H); g.lineTo(x,H); g.lineTo(x+d,H/2); g.fill(); } g.restore(); };
   ART.t27_26_flag=(g,W,H,r,s)=>{ g.fillStyle=s.fc; g.fillRect(0,0,W,H); if(s.hem){ g.fillStyle='#1b1a1d'; g.fillRect(0,0,W,H*.08); }
     if(s.logo==='ball'){ g.strokeStyle='#4a2f33'; g.lineWidth=H*.03; for(let i=0;i<5;i++){ E(g,H*.5,H*.52,H*(.4-.075*i),H*.36); g.stroke(); } }
     if(s.logo==='mask'){ g.fillStyle='#23304a'; E(g,H*.35,H*.45,H*.2,H*.3); g.fill(); E(g,H*.75,H*.6,H*.16,H*.25); g.fill(); }

@@ -123,4 +123,6 @@
   // roller door scrawl and the winged ornament of the pole studio (erKdYM xWXMV6)
   A('sork',(g,W,H)=>{ g.clearRect(0,0,W,H); g.strokeStyle='#5fa39c'; g.lineWidth=W*.022; g.lineCap='round'; g.lineJoin='round'; for(const d of [0,.035]) for(const p of [[[.2,.25],[.06,.35],[.16,.52],[.2,.7],[.05,.78]],[[.32,.25],[.26,.55],[.34,.8],[.45,.6],[.42,.3],[.32,.25]],[[.55,.8],[.55,.24],[.7,.32],[.57,.52],[.72,.8]],[[.78,.22],[.78,.8]],[[.95,.24],[.79,.5],[.97,.78]]]){ g.beginPath(); p.forEach((q,i)=>g[i?'lineTo':'moveTo']((q[0]+d)*W,(q[1]-d)*H)); g.stroke(); } });
   A('wings',(g,W,H)=>{ g.clearRect(0,0,W,H); g.strokeStyle='#b93d56'; g.lineCap='round'; g.lineWidth=W*.022; for(const m of [-1,1]) for(let i=0;i<5;i++){ g.beginPath(); g.moveTo(W*.5,H*.62); g.quadraticCurveTo(W*(.5+m*.2),H*(.5+.08*i),W*(.5+m*(.47-.07*i)),H*(.14+.15*i)); g.stroke(); } g.beginPath(); g.arc(W*.5,H*.62,W*.07,0,7); g.stroke(); g.beginPath(); g.moveTo(W*.5,H*.72); g.lineTo(W*.5,H*.95); g.stroke(); });
+  // emblem on each side of the navy umbrellas behind the hotel: white low dome over a white bar, as n3v4 and eer1 show it. No letters legible, brand NOT known: shape only
+  A('umbmark',(g,W,H)=>{ g.fillStyle='#eceef4'; g.beginPath(); g.moveTo(W*.16,H*.56); g.bezierCurveTo(W*.26,H*.06,W*.74,H*.06,W*.84,H*.56); g.closePath(); g.fill(); g.fillRect(W*.02,H*.66,W*.96,H*.26); });
 })(window.L3);
