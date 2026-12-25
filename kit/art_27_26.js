@@ -24,12 +24,12 @@
   // plain P plate with the thin line under the letter and the arrow of the shared plates (cUIC, CahO, Eg8V, ke8I): s.ar r | l
   ART.t27_26_p=(g,W,H,r,s)=>{ ART.sg_p(g,W,H,r,Object.assign({},s,{p:'I',hr:[]})); const G='#177a45'; g.fillStyle='#f0f4f3'; g.fillRect(W*.1,H*.06,W*.8,H*.25); ART.roadtext(g,'P',W*.33,W*.67,H*.08,H*.29,G); };
   // hanging banner over the drive hedge: dark board, two burgers drawn after the photographed ones (JMWU, V29S); badge left empty for the logo director
-  ART.t27_26_burger=(g,W,H,r)=>{ g.fillStyle='#1b2130'; g.fillRect(0,0,W,H); const u=H; g.fillStyle='#e2e1dc'; g.beginPath(); g.ellipse(u*.42,u*.42,u*.27,u*.26,-.12,0,7); g.fill();
-    [[1.42,.94,'#b8763a','#d79a55'],[2.4,1.0,'#a9652f','#cf9250']].forEach(([x,k,a,b],n)=>{ const X=x*u,q=k*u*.42; const band=(y,h,c,w)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(X,y*u,q*w,h*u,0,0,7); g.fill(); };
+  ART.t27_26_burger=(g,W,H,r)=>{ g.fillStyle='#1b2130'; g.fillRect(0,0,W,H); const u=H; g.save(); g.beginPath(); g.rect(0,0,W,u*.86); g.clip(); g.translate(0,-.29*u); g.scale(1,1.27);      // both burgers cut by the upper edge (JMWU, V29S)
+    [[1.33,1.1,'#b8763a','#d79a55'],[2.3,1.12,'#a9652f','#cf9250']].forEach(([x,k,a,b],n)=>{ const X=x*u,q=k*u*.42; const band=(y,h,c,w)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(X,y*u,q*w,h*u,0,0,7); g.fill(); };
       band(.8,.09,'#8f5a2a',.95); band(.7,.09,'#4a2a1c',1.0); band(.63,.06,'#d9a02c',1.02); band(.57,.055,'#b23a28',.96); band(.53,.06,'#6f8f3a',1.06); band(.48,.05,'#e6dcc8',.95);
       const m=g.createLinearGradient(0,.12*u,0,.5*u); m.addColorStop(0,b); m.addColorStop(1,a); g.fillStyle=m; g.beginPath(); g.moveTo(X-q,.46*u); g.bezierCurveTo(X-q,.05*u,X+q,.05*u,X+q,.46*u); g.quadraticCurveTo(X,.53*u,X-q,.46*u); g.fill();
       g.fillStyle='#ead3a4'; for(let i=0;i<34;i++){ const t=r()*2-1,v=r(); g.beginPath(); g.ellipse(X+t*q*.75,u*(.2+.2*v+.1*t*t),u*.012,u*.007,r()*3,0,7); g.fill(); } });
-    const e=g.createLinearGradient(0,.82*u,0,u); e.addColorStop(0,'rgba(18,20,28,0)'); e.addColorStop(1,'rgba(18,20,28,.95)'); g.fillStyle=e; g.fillRect(0,.82*u,W,.18*u); };
+    g.restore(); g.fillStyle='rgba(236,234,228,.75)'; g.fillRect(u*.95,u*.93,u*.6,u*.02); g.fillRect(u*2.02,u*.93,u*.55,u*.02); const e=g.createLinearGradient(0,.82*u,0,u); e.addColorStop(0,'rgba(18,20,28,0)'); e.addColorStop(1,'rgba(18,20,28,.95)'); g.fillStyle=e; g.fillRect(0,.82*u,W,.18*u); };
   // face of a clipped hedge: layers of small leaves from dark to light in the colours given (JMWU, V29S, Eg8V, cUIC)
   ART.t27_26_hedge=(g,W,H,r,s)=>{ const C=s.cols||['#394b29','#445830','#2e3e22','#506338'],k=70; g.fillStyle='#1a2013'; g.fillRect(0,0,W,H); g.globalAlpha=.45; g.fillStyle=C[2]; g.fillRect(0,0,W,H); const n=Math.min(9000,W*H/(k*k)*760);
     for(let i=0;i<n;i++){ const f=i/n,c=C[r()*C.length|0]; g.globalAlpha=.35+.6*f; g.fillStyle=c; const x=r()*W,y=r()*H; g.beginPath(); g.ellipse(x,y,k*(.022+.022*r()),k*(.012+.012*r()),r()*3.14,0,7); g.fill(); if(f>.55&&r()<.16){ g.globalAlpha=.3; g.fillStyle='#b9c08a'; g.fillRect(x-1,y-1,2,1); } }
@@ -40,7 +40,6 @@
       g.fillStyle='#eef0ee'; for(const x of [.43,.54,.67,.8,.91]){ g.beginPath(); g.moveTo(W*x,H*.42); g.quadraticCurveTo(W*(x+.045),H*.58,W*x,H*.64); g.quadraticCurveTo(W*(x-.045),H*.58,W*x,H*.42); g.fill(); } T(g,'THE DESIGN',W*.05,H*.46,H*.07,'#f0efe8',W*.26,{fit:1,a:'left'}); T(g,'COLLECTIVE',W*.05,H*.545,H*.07,'#f0efe8',W*.27,{fit:1,a:'left'}); }
     else { g.fillStyle=Y; arch(W*.05,W*.48,.22); arch(W*.62,W*.5,.04); }
     g.fillStyle='#2f4d74'; g.beginPath(); g.moveTo(0,H*.66); g.quadraticCurveTo(W*.5,H*.8,W,H*.68); g.lineTo(W,H); g.lineTo(0,H); g.fill(); };
-  ART.t27_26_kring=(g,W,H)=>{ g.clearRect(0,0,W,H); g.strokeStyle='#efe6de'; g.lineWidth=W*.055; E(g,W/2,H/2,W*.45,H*.43); g.stroke(); P(g,[[W*.3,H*.72],[W*.42,H*.24],[W*.52,H*.24],[W*.4,H*.72]],'#efe6de'); P(g,[[W*.47,H*.52],[W*.72,H*.24],[W*.6,H*.5],[W*.74,H*.72],[W*.58,H*.72]],'#efe6de'); };
   // window pictures of the parts shop and of the main shop, own drawings after the photographed ones; people left out
   const sky=(g,W,H,a,b)=>{ const k=g.createLinearGradient(0,0,0,H); k.addColorStop(0,a); k.addColorStop(1,b); g.fillStyle=k; g.fillRect(0,0,W,H); };
   const wheel=(g,x,y,r)=>{ g.fillStyle='#1d1d1e'; E(g,x,y,r,r); g.fill(); g.fillStyle='#b9553a'; E(g,x,y,r*.45,r*.45); g.fill(); };
