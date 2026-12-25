@@ -166,4 +166,5 @@
     for (let i = 0; i < 12; i++) { const u = -.66 + .12 * i; P.oval(u, .45 + .05 * Math.sin(i * 1.3), .05, .04, i % 2 ? '#c9ccd0' : '#d9533e', .006, '#8a3a34'); P.oval(u + .05, .38, .03, .035, '#e9e6da', .005, '#c9382e'); }
     P.band(.22, .34, '#e0a83c'); P.poly([[-.71, .3], [-.2, .2], [0, .28], [.2, .36], [.5, .24], [.71, .3], [.71, 0], [-.71, 0]], '#d9743a', .01, '#8a2a24'); P.poly([[-.24, 0], [-.22, .12], [-.1, .2], [.08, .26], [.24, .36], [.24, 0]], '#33404a'); for (const u of [-.5, .45]) { P.oval(u, .12, .1, .11, '#c9382e', .01); P.oval(u, .12, .06, .07, '#f0c04a'); P.oval(u, .11, .03, .04, '#17171a'); }
     P.band(1.66, 2.02, '#232a2c'); P.word('REVIVE', .03, 1.9, .15, .4, '#d9cf5a', .02); P.word('WILSONS', .03, 1.74, .14, .44, '#d9cf5a', .06); });
+  ART.t26_23_weld=(g,W,H)=>{ g.clearRect(0,0,W,H); g.strokeStyle='rgba(168,172,172,.62)'; g.lineWidth=1; g.beginPath(); for(let x=2;x<W;x+=4) g.moveTo(x+.5,0),g.lineTo(x+.5,H); for(let y=2;y<H;y+=6) g.moveTo(0,y+.5),g.lineTo(W,y+.5); g.stroke(); };      // weld mesh of the lawn fence, 5 x 7.5 cm
 })(window.L3);

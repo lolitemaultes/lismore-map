@@ -1,0 +1,12 @@
+// Boards of tile 27_21, drawn after the photos (no photo pixels). Small print no camera can read stays as thin grey lines.
+(function (L) {
+  'use strict';
+  const { ART } = L.kitParts, S = '"Public Sans","Montserrat",Arial,Helvetica,sans-serif';
+  // white board before the house on the lane, 1.37 x 1.03 m (3WY6, aO-u): NSW Government waratah and the name
+  ART.t27_21_trustee = (g, W, H) => { const D = '#26356b', B = (c, a, b, y, h) => { g.fillStyle = c; g.fillRect(W * a, H * y, W * (b - a), H * h); }, T = (t, a, b, y, h) => { g.save(); g.font = '700 100px ' + S; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = D; g.translate(W * a, H * y); g.scale(W * (b - a) / g.measureText(t).width, H * h / 72); g.fillText(t, 0, 0); g.restore(); }; g.fillStyle = '#f0f2f4'; g.fillRect(0, 0, W, H);
+    const w = Math.min(W * .14, H * .2 * 3690 / 4000); ART.brandmark(g, 'nswgov', W * .078, H * .085, w); B('#9aa3bb', .262, .265, .09, .2); T('NSW Trustee', .3, .64, .205, .06); T('& Guardian', .3, .585, .3, .06);
+    B('#5a6488', .075, .25, .375, .022); [[.485, .3], [.545, .35], [.605, .42], [.665, .45], [.725, .45]].forEach(q => B('#a4abbd', .07, q[1], q[0], .014)); B('#4a5480', .07, .7, .83, .024); B('#4a5480', .07, .86, .895, .024); };
+  // school board with arched top, 2.42 x 1.30 m, seen from 43 m (nVDn, 1beo): violet arch with a light figure; lettering not readable
+  ART.t27_21_school = (g, W, H) => { const P = (c, d) => { g.fillStyle = c; g.fill(new Path2D(d)); }; g.clearRect(0, 0, W, H); g.save(); g.scale(W / 735, H / 445); P('#e2e6ef', 'M0 98H228C250 30 310 0 372 0C440 0 496 34 520 98H735V445H0z'); P('#8f95c6', 'M0 382H735V445H0z'); P('#eceff5', 'M228 98C250 30 310 0 372 0C440 0 496 34 520 98V330Q520 420 480 428H262Q228 420 228 330z'); g.strokeStyle = '#c3cae0'; g.lineWidth = 7; g.stroke(new Path2D('M246 330V130C262 60 310 26 374 26C438 26 488 62 502 130V330'));
+    P('#56609f', 'M245 278C246 170 300 88 384 88C462 90 506 178 504 300L474 262L462 214C450 236 420 250 400 246C376 240 366 226 372 208L388 196C356 160 318 172 300 214C284 248 276 262 245 278z'); P('#eceff5', 'M400 142C416 136 432 146 432 164L440 186L402 190C392 172 390 152 400 142z'); g.fillStyle = '#6d76a8'; g.fillRect(286, 372, 182, 12); g.fillRect(328, 58, 92, 8); g.fillStyle = '#c6cddd'; for (const x of [56, 566]) for (const y of [180, 226, 272]) g.fillRect(x, y, 116, 7); g.restore(); };
+})(window.L3);

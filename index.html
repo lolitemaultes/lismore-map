@@ -234,9 +234,14 @@ body.touch #dvDash { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
 </div>
 <div id="load"><b>Lismore 1:1 map</b><span id="loadT" role="status">Loading terrain</span><div id="loadBar" aria-hidden="true"><i></i></div><pre id="failD" hidden></pre></div>
 
+<script>/* js/again.js  A script file that does not arrive is asked for again on the spot, before the next one runs: they build on each other. */
+addEventListener('error', function (ev) { var s = ev.target; if (!s || s.tagName !== 'SCRIPT' || !s.src || s.src.slice(0, 5) === 'blob:' || window.__ready) return;
+  for (var n = 0; n < 6; n++) { var till = Date.now() + [100, 300, 800, 1500, 3000, 4000][n]; while (Date.now() < till) { /* only behind the loading screen */ }
+    try { var x = new XMLHttpRequest(); x.open('GET', s.src, false); x.send(); if (x.status >= 200 && x.status < 300) { var e = document.createElement('script'); e.text = x.responseText + '\n//# sourceURL=' + s.src; document.head.appendChild(e); return; } } catch (q) { /* once more */ } }
+  window.L3LOST = s.src.replace(/.*\/|\?.*/g, ''); }, true);</script>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script>window.L3BUILD = "20261225143538";</script>
+<script>window.L3BUILD = "20261225202420";</script>
 <script>/* js/util.js */
 // Shared helpers: diagnostics, loading packed data, terrain heights, device budget.
 window.L3 = { $: id => document.getElementById(id) };
@@ -280,10 +285,16 @@ window.L3 = { $: id => document.getElementById(id) };
   // (meta.json, always fetched fresh) gives a hash for every data file: whatever copy the browser has is used if its
   // hash matches, and fetched again past every cache if it does not. That keeps repeat visits cheap and never stale.
   L.ver = {};
-  const pull = async (url, mode) => {
+  const pull = async (url, mode) => {      // a lost request is no reason to go without the file; what the server does not have is
+    for (let n = 0; ; n++) try { return await pull1(url, mode); } catch (e) { if (n > 4 || e.gone) throw e; await new Promise(f => setTimeout(f, 300 * 2 ** n)); }
+  };
+  const pull1 = async (url, mode) => {
     const r = await fetch(url, mode ? { cache: mode } : undefined);
-    if (!r.ok) throw new Error(url + ' did not load (HTTP ' + r.status + ')');
-    return new Uint8Array(await r.arrayBuffer());
+    if (!r.ok) throw Object.assign(new Error(url + ' did not load (HTTP ' + r.status + ')'), { gone: r.status === 404 || r.status === 403 });
+    if (!(L.stepped && L.waitLine && r.body && r.body.getReader)) return new Uint8Array(await r.arrayBuffer());
+    const g = r.body.getReader(), l = []; let n = 0;                     // after the first step: reading stops while a block nearby is still on its way, and with it the sending
+    for (;;) { await L.waitLine(); const { done, value } = await g.read(); if (done) break; l.push(value); n += value.length; }
+    const o = new Uint8Array(n); n = 0; for (const v of l) { o.set(v, n); n += v.length; } return o;
   };
   const sha = async bytes => {
     const d = new Uint8Array(await crypto.subtle.digest('SHA-1', bytes)); let t = '';
@@ -1277,11 +1288,13 @@ void main() {
   L.diag.tiles = { ok: 0, failed: 0 };
   let loading = 0, tick = 0, lodTimer = 0;
   L.lodTiles = () => {
+    if (L.easy && !L.stepped && !(L.tileMap && L.tileMap.boot)) return;      // the walker's place is not set yet
     tick++;
     const tg = L.controls.target, d = L.camera.position.distanceTo(tg), want = [];
     const pick = (lvl, radius, max) => {
-      const near = [];
-      for (const t of Object.values(L.tiles)) if (t.lvl === lvl) { const dd = Math.hypot(t.cx - tg.x, t.cz - tg.z); if (dd < radius) near.push([dd, t]); }
+      const near = [], half = { B: 320, C: 160 }[lvl];
+      if (L.easy && !L.stepped) { if (half) return; max = Math.min(max, 5); radius = Math.min(radius, 1400); }                         // finished blocks stand around the start: the sharper photos follow
+      for (const t of Object.values(L.tiles)) if (t.lvl === lvl && !(half && L.tileMap && L.tileMap.under && L.tileMap.under(t.cx, t.cz, half))) { const dd = Math.hypot(t.cx - tg.x, t.cz - tg.z); if (dd < radius) near.push([dd, t]); }
       near.sort((a, b) => a[0] - b[0]);
       for (const e of near.slice(0, max)) want.push(e[1]);
     };
@@ -1295,7 +1308,7 @@ void main() {
       if (t.state === 0 && loading < 3) {
         t.state = 1; loading++;
         L.loadTile('t/' + t.key + '.jpg').then(tex => { t.tex = tex; t.state = 2; L.diag.tiles.ok++; })
-          .catch(() => { t.state = 3; L.diag.tiles.failed++; if (L.diag.tiles.failed === 1) L.diag.problem('Photo tile t/' + t.key + '.jpg did not load'); })
+          .catch(() => { t.state = 3; t.missed = (t.missed || 0) + 1; if (t.missed < 6) { setTimeout(() => { t.state = 0; L.lodSoon(); }, 2000 * 2 ** t.missed); return; } L.diag.tiles.failed++; if (L.diag.tiles.failed === 1) L.diag.problem('Photo tile t/' + t.key + '.jpg did not load'); })
           .then(() => { loading--; if (L.glCheck !== undefined) L.glCheck = Math.max(L.glCheck, 1); L.refreshConsumers(); L.draw(); L.lodSoon(); });
       }
     }
@@ -1316,13 +1329,25 @@ void main() {
   L.terrainMeshes = [];
   L.terrainCells = {};
   // Fine terrain: adaptive meshes from the 1 m scan, swapped in cell by cell from the town centre outward.
+  // What the first step needs of the older map: the parts with something of theirs within 700 m of the start that no finished block covers. The others follow after it, nearest first. Without a start (the map from above) all of it is waited for.
+  const NEAR = 700, order = function* (n, dist) {      // afterwards always the one nearest to where you are by then: whoever jumps does not wait for what lies around the start
+    if (!L.startAt) { for (let i = 0; i < n; i++) yield { i, near: true }; return; }
+    const left = Array.from({ length: n }, (_, i) => i); while (left.length) { const W = L.walk, D = L.drive, at = L.stepped && W && W.on ? [W.S.x, W.S.z] : L.stepped && D && D.on ? D.pos() : L.startAt; let b = 0, bd = 1e10; left.forEach((i, k) => { const d = dist(i, at); if (d < bd) { bd = d; b = k; } }); yield { i: left.splice(b, 1)[0], near: !L.stepped && bd < NEAR }; } };
+  const started = L.started = new Promise(f => { L.afterStart = f; }), done = () => { let f; const p = new Promise(g => { f = g; }); p.ok = f; return p; };
+  // the bytes of a packed file; after the first step read beside the page, so that no picture waits for it
+  let lane = Promise.resolve(); const mine = f => { const p = lane.then(f); lane = p.catch(() => {}); return p; };      // one of these files after the other, however many parts of the page want one
+  L.waitLine = async () => { while (L.stepped && L.tileMap && L.tileMap.urgent && L.tileMap.urgent()) await new Promise(f => setTimeout(f, 120)); };
+  L.bytesAside = url => L.stepped ? mine(() => aside(url)) : aside(url); const aside = async url => { await L.waitLine(); if (L.stepped && L.aside) try { const b = await L.fileBytes(url); return await L.aside({ op: 'rgb', buf: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }); } catch (e) { /* the plain way */ } return L.bytesOf(url); };
+  L.fileLater = url => L.stepped ? mine(() => L.fileBytes(url)) : L.fileBytes(url);
+  started.then(() => { L.stepped = true; L.lodSoon(); });
   L.loadFineTerrain = async meta => {
     const T = meta.terrain_mesh && meta.terrain_mesh[L.light ? 'lo' : 'hi'];
     if (!T) return;
-    const st = L.diag.fine = { ok: 0, failed: 0, total: T.parts };
-    for (let part = 0; part < T.parts; part++) {
-      let buf;
-      try { buf = await L.bytesOf('terrain_' + (L.light ? 'lo' : 'hi') + '_' + part + '.png'); st.ok++; }
+    const st = L.diag.fine = { ok: 0, failed: 0, total: T.parts }, near = L.nearGround = done();
+    const away = (p, S) => { let d = 1e9; for (const c of T.cells) if (c[8] === p) { const s = meta.levels[c[0]].size, x = -L.EX / 2 + (c[1] + .5) * s, z = -L.EZ / 2 + (c[2] + .5) * s; d = Math.min(d, Math.hypot(Math.max(0, Math.abs(x - S[0]) - s / 2), Math.max(0, Math.abs(z - S[1]) - s / 2))); } return d; };
+    for (const { i: part, near: first } of order(T.parts, away)) {
+      let buf; if (!first) { near.ok(); await started; }
+      try { buf = await L.bytesAside('terrain_' + (L.light ? 'lo' : 'hi') + '_' + part + '.png'); st.ok++; }
       catch (e) { st.failed++; L.diag.problem('Fine terrain part ' + part + ': ' + (e && e.message)); L.diag.changed(); continue; }
       for (const [lvl, i, j, c0, r0, nv, nf, big, p, off] of T.cells) {
         if (p !== part) continue;
@@ -1336,13 +1361,14 @@ void main() {
         g.setIndex(new THREE.BufferAttribute(big ? new Uint32Array(buf, io, nf * 3) : new Uint16Array(buf, io, nf * 3), 1));
         const m = new THREE.Mesh(g, old.material);
         m.position.set(-L.EX / 2 + c0, 0, -L.EZ / 2 + r0); m.scale.set(1, T.qy, 1);
-        L.scene.add(m); L.scene.remove(old); old.geometry.dispose();
+        if (L.stepped && L.place) await L.place(m, (nv * 12 + nf * 6) / 1e6);
+        L.scene.add(m); L.scene.remove(old); old.geometry.dispose(); if (old.userData.fine) old.userData.fine.dispose();
         L.terrainMeshes[L.terrainMeshes.indexOf(old)] = m; L.terrainCells[lvl + i + '_' + j] = m;
         L.terrainVersion = (L.terrainVersion || 0) + 1;
       }
       L.diag.changed(); L.draw();
     }
-    L.fineTerrain = true;
+    near.ok(); L.fineTerrain = true;
   };
   L.buildTerrain = meta => {
     const G = L.G, s = L.step, W1 = G.w - 1, H1 = G.h - 1, B = meta.levels.B.size / G.res, C = B / 2;
@@ -1400,10 +1426,11 @@ void main() {
     m.layers.set(5);
   };
   // Buildings arrive in parts, nearest the town centre first; each part is one mesh with a material per photo tile.
+  const buffers = g => { let n = g.index.array.byteLength; for (const k in g.attributes) n += g.attributes[k].array.byteLength; return n / 1e6; };
   L.bMeshes = [];
   L.loadBuildingPart = async (meta, pi) => {
     const part = meta.buildings.parts[pi];
-    const P = L.unpack(await L.bytesOf('bld_' + pi + '.png')), g = new THREE.BufferGeometry();
+    const P = L.unpack(await L.bytesAside('bld_' + pi + '.png')), g = new THREE.BufferGeometry();
     attr(g, 'position', P); attr(g, 'wall', P); attr(g, 'color', P); attr(g, 'binfo', P);
     g.setIndex(new THREE.BufferAttribute(P.a.index, 1));
     L.checkIndex(P.a.index, P.a.position.length / P.spec.position.item, 'bld_' + pi + '.png');
@@ -1412,7 +1439,7 @@ void main() {
     const m = new THREE.Mesh(g, mats);
     m.scale.set(P.head.qxy, P.head.qz, P.head.qxy); m.renderOrder = 3; m.userData.part = pi;
     m.visible = L.$('tB').checked;
-    L.scene.add(m); L.bMeshes.push(m); splitMesh(m); if (L.onBuildingPart) L.onBuildingPart(m); L.shadowDirty = true;
+    splitMesh(m); if (L.onBuildingPart) L.onBuildingPart(m); if (L.stepped && L.place && m.children.length) await L.place(m.children[0], buffers(g)); L.scene.add(m); L.bMeshes.push(m); if (L.stepped && L.tileMap) L.tileMap.near.dirty(); L.shadowDirty = true;
     L.refreshConsumers();
   };
   // Walls photographed from the street (Mapillary): a thin textured skin in front of the generated wall.
@@ -1442,10 +1469,11 @@ void main() {
       catch (e) { st.failed++; L.diag.problem('Buildings part ' + pi + ': ' + (e && e.message)); }
       L.diag.changed();
     };
-    await one(0);
+    const B = meta.buildings, cut = L.startAt && L.tileMap ? L.tileMap.list.map(t => t.cut) : [], near = L.nearBuildings = done();
+    const away = (p, S) => { let d = 1e9; for (let k = B.parts[p].first, e = p + 1 < B.parts.length ? B.parts[p + 1].first : B.count; k < e; k++) { const q = Math.hypot(B.x[k] - S[0], B.z[k] - S[1]); if (q < d && !cut.some(c => B.x[k] > c[0] && B.x[k] < c[2] && B.z[k] > c[1] && B.z[k] < c[3])) d = q; } return d; };
     L.restBuildings = (async () => {
-      for (let pi = 1; pi < meta.buildings.parts.length; pi++) { await one(pi); if (L.glCheck !== undefined) L.glCheck = 2; L.draw(); }
-      L.buildingsDone = true;
+      for (const { i: pi, near: first } of order(B.parts.length, away)) { if (!first) { near.ok(); await started; } await one(pi); if (L.glCheck !== undefined) L.glCheck = 2; L.draw(); }
+      near.ok(); L.buildingsDone = true;
     })();
   };
 
@@ -1468,14 +1496,6 @@ void main() {
     extensions: { derivatives: true }, side: THREE.DoubleSide, depthWrite: pull === 0 });
   L.buildRoads = async () => {
     const lay = async (name, fn) => { try { await fn(); L.diag.layer(name, 'ok'); } catch (e) { L.diag.layer(name, 'FAILED'); L.diag.problem(name + ': ' + (e && e.message || e)); } };
-    await lay('roads', async () => {
-      const r = new THREE.Mesh(roadGeom(L.unpack(await L.bytesOf('roads.png')), false), roadMat(L.light ? 2.2 : 1.1));
-      r.renderOrder = 1; L.scene.add(r); L.roadMesh = r;
-    });
-    await lay('road markings', async () => {                           // lines and crossings traced from the scan, drawn over the seal
-      const pm = new THREE.Mesh(roadGeom(L.unpack(await L.bytesOf('paint.png')), false), roadMat(L.light ? 2.2 : 1.1));
-      pm.renderOrder = 1.5; pm.visible = !L.roadMesh || L.roadMesh.visible; L.scene.add(pm); L.paintMesh = pm;
-    });
     await lay('bridge decks', async () => {
       const d = new THREE.Mesh(roadGeom(L.unpack(await L.bytesOf('decks.png')), false), roadMat(0));
       d.renderOrder = 4; L.scene.add(d); L.deckMesh = d;
@@ -1486,18 +1506,33 @@ void main() {
       g.setIndex(new THREE.BufferAttribute(P.a.index, 1));
       L.checkIndex(P.a.index, P.a.position.length / P.spec.position.item, 'bridge data');
       const b = new THREE.Mesh(g, flatMat({}));
-      b.scale.set(P.head.qxy, P.head.qz, P.head.qxy); b.renderOrder = 4; L.scene.add(L.casts(b)); L.bridgeMesh = b;
+      b.scale.set(P.head.qxy, P.head.qz, P.head.qxy); b.renderOrder = 4; if (L.onBridges) L.onBridges(b); L.scene.add(L.casts(b)); L.bridgeMesh = b;
     });
+  };
+
+  // The older roads and their lines are only seen outside the finished blocks: where those cover the start, they follow after the first step.
+  L.laySurfaces = async () => {
+    const lay = async (name, file, order, split) => { try {
+      const mat = roadMat(L.light ? 2.2 : 1.1), m = new THREE.Mesh(new THREE.BufferGeometry(), mat); m.renderOrder = order; let R = null;
+      if (L.aside) try { const b = await (L.fileLater || L.fileBytes)(file); R = await L.aside({ op: 'road', buf: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), split, EX: L.EX, EZ: L.EZ }); } catch (e) { R = null; }
+      if (R) {      // one list after the other goes to the graphics card, then the road is shown
+        const g = m.geometry; g.setIndex(new THREE.BufferAttribute(R.ix, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); const add = async (k, a) => { g.setAttribute(k, a); if (L.stepped && L.place) await L.place(m, 3); };
+        await add('position', new THREE.BufferAttribute(R.pos, 3)); for (const k of ['road', 'color', 'info']) await add(k, new THREE.BufferAttribute(R.attr[k], R.spec[k].item, R.spec[k].norm));
+        if (split) { m.userData.runs = R.runs; m.userData.bucket = Object.assign({ pos: R.pos, idx: R.ix, col: R.attr.color, info: R.attr.info }, R.bucket); }
+      } else m.geometry = roadGeom(L.unpack(await L.bytesOf(file)), false);
+      m.visible = L.$('tR').checked && !L.floodPhoto; L.scene.add(m); if (split) { L.roadMesh = m; if (L.tileMap) L.tileMap.near.dirty(); if (L.drive && L.drive.regrid) L.drive.regrid(); } else L.paintMesh = m; L.diag.layer(name, 'ok'); L.draw && L.draw();
+    } catch (e) { L.diag.layer(name, 'FAILED'); L.diag.problem(name + ': ' + (e && e.message || e)); } };
+    await lay('roads', 'roads.png', 1, true); await lay('road markings', 'paint.png', 1.5, false);
   };
 
   // ---- fences, garden walls and hedges (found by their height in the survey), and details added from reference photos
   L.buildFences = async () => {
-    const P = L.unpack(await L.bytesOf('fences.png')), g = new THREE.BufferGeometry();
+    const P = L.unpack(await L.bytesAside('fences.png')), g = new THREE.BufferGeometry();
     attr(g, 'position', P); g.setAttribute('color', new THREE.BufferAttribute(linColors(P.a.color), 4, true));
     g.setIndex(new THREE.BufferAttribute(P.a.index, 1));
     L.checkIndex(P.a.index, P.a.position.length / P.spec.position.item, 'fence data');
     const m = new THREE.Mesh(g, flatMat({}));
-    m.scale.set(P.head.qxy, P.head.qz, P.head.qxy); m.renderOrder = 4; m.visible = L.$('tP').checked; L.scene.add(L.casts(m)); L.fenceMesh = m;
+    m.scale.set(P.head.qxy, P.head.qz, P.head.qxy); m.renderOrder = 4; m.visible = L.$('tP').checked; if (L.onFences) L.onFences(m); if (L.stepped && L.place) await L.place(m, buffers(g)); L.scene.add(L.casts(m)); L.fenceMesh = m; L.shadowDirty = true;
   };
 
   L.buildWater = async () => {
@@ -1766,98 +1801,16 @@ void main() {
 })(window.L3);
 
 </script>
-<script>window.L3FILES = {"work": "kit/tilework.js?v=540b224a", "three": "lib/three.min.js", "kit": ["kit/kit.js?v=4f47a011", "kit/art.js?v=ebb616fa", "kit/art_24_21.js?v=ec699e6c", "kit/art_24_23.js?v=382a195b", "kit/art_24_24.js?v=32fb7a71", "kit/art_24_25.js?v=ad1e75a5", "kit/art_24_25_angel.js?v=5a001e05", "kit/art_24_26.js?v=7aeeb6ac", "kit/art_24_26_bins.js?v=806a235f", "kit/art_25_21.js?v=72c9a840", "kit/art_25_22.js?v=d27e72ee", "kit/art_25_22_mole_n.js?v=1f08a08f", "kit/art_25_22_mole_rear.js?v=c1ad487a", "kit/art_25_22_mole_s.js?v=92c2d0eb", "kit/art_25_22_mole_w1.js?v=185d0db9", "kit/art_25_22_mole_w2.js?v=9cd8e163", "kit/art_25_22_strand.js?v=e205cf51", "kit/art_25_22_walls.js?v=79b352a4", "kit/art_25_23_lane.js?v=2f86eec2", "kit/art_25_23_lane2.js?v=32c49857", "kit/art_25_23_lane3.js?v=d88efdf3", "kit/art_25_23_marks.js?v=affa12f6", "kit/art_25_24.js?v=191ff45a", "kit/art_25_25.js?v=d0627250", "kit/art_25_25_marks.js?v=d2d13d5d", "kit/art_25_26.js?v=635ac39b", "kit/art_25_26_logos.js?v=4b237908", "kit/art_26_21.js?v=4d7c0c35", "kit/art_26_22.js?v=f1de5fec", "kit/art_26_22_bins.js?v=206558e2", "kit/art_26_22_cruise.js?v=bd95351c", "kit/art_26_22_door.js?v=7c00527e", "kit/art_26_22_walls.js?v=0e1c8a97", "kit/art_26_23_carrington.js?v=cb0ac262", "kit/art_26_23_eggins.js?v=69671e0b", "kit/art_26_23_keen.js?v=415d7d1f", "kit/art_26_23_keen_e.js?v=63fb795a", "kit/art_26_23_lane2.js?v=8bbbe4f2", "kit/art_26_23_magellan.js?v=55f7144a", "kit/art_26_23_walls.js?v=029be45e", "kit/art_26_24.js?v=ac64a570", "kit/art_26_25.js?v=db883585", "kit/art_26_26.js?v=3b5ef25f", "kit/art_27_22.js?v=e4256807", "kit/art_27_23.js?v=255d5f15", "kit/art_27_23_walls.js?v=aa694ebf", "kit/art_27_24.js?v=d3d6af95", "kit/art_27_25.js?v=1d090bb0", "kit/art_27_25_brake.js?v=23638c51", "kit/art_27_25_dawson.js?v=94a1324a", "kit/art_27_25_shell.js?v=aaf360e0", "kit/art_27_25_show.js?v=26cb63ce", "kit/art_27_26.js?v=7c732343", "kit/art_27_26_logos.js?v=e0bb8d37", "kit/art_28_21.js?v=d7d1352a", "kit/art_28_22.js?v=a2689696", "kit/art_28_23.js?v=a793df5b", "kit/art_bankside.js?v=4594162a", "kit/art_bankside.js?v=4594162a", "kit/art_carrington_east.js?v=50e9820c", "kit/art_carrington_east.js?v=50e9820c", "kit/art_corner_row.js?v=5567cc2b", "kit/art_corner_row.js?v=5567cc2b", "kit/art_logos.js?v=f7dde898", "kit/art_magellan_far.js?v=5197f6da", "kit/art_magellan_far.js?v=5197f6da", "kit/art_magellan_south.js?v=c4be96ef", "kit/art_magellan_south.js?v=c4be96ef", "kit/art_molesworth_north.js?v=906ee7e3", "kit/art_molesworth_north.js?v=906ee7e3", "kit/art_molesworth_south.js?v=cff3519d", "kit/art_molesworth_south.js?v=cff3519d", "kit/art_molesworth_west.js?v=d42452e7", "kit/art_molesworth_west.js?v=d42452e7", "kit/art_signs.js?v=6bb69f4b", "kit/art_t27_court.js?v=78eceee3", "kit/art_t27_court.js?v=78eceee3", "kit/art_t27_east.js?v=7942254a", "kit/art_t27_east.js?v=7942254a", "kit/art_t27_keen.js?v=9968f373", "kit/art_t27_keen.js?v=9968f373", "kit/art_t27_palms.js?v=92eeb561", "kit/art_t27_palms.js?v=92eeb561", "kit/art_t27_zadoc.js?v=518676e5", "kit/art_t27_zadoc.js?v=518676e5", "kit/art_tursa.js?v=555996d1", "kit/art_tursa.js?v=555996d1", "kit/builder.js?v=d77d8f9d", "kit/things.js?v=4e71269f"]};</script>
+<script>window.L3FILES = {"work": "kit/tilework.js?v=56153af0", "three": "lib/three.min.js", "kit": ["kit/kit.js?v=4f47a011", "kit/art.js?v=ebb616fa", "kit/art_25_22_yard.js?v=8b139b71", "kit/art_logos.js?v=3c6b2098", "kit/art_signs.js?v=89988fa6", "kit/builder.js?v=d77d8f9d", "kit/things.js?v=a1d88bf8"]};</script>
 <script src="kit/kit.js?v=4f47a011"></script>
 <script src="kit/art.js?v=ebb616fa"></script>
-<script src="kit/art_24_21.js?v=ec699e6c"></script>
-<script src="kit/art_24_23.js?v=382a195b"></script>
-<script src="kit/art_24_24.js?v=32fb7a71"></script>
-<script src="kit/art_24_25.js?v=ad1e75a5"></script>
-<script src="kit/art_24_25_angel.js?v=5a001e05"></script>
-<script src="kit/art_24_26.js?v=7aeeb6ac"></script>
-<script src="kit/art_24_26_bins.js?v=806a235f"></script>
-<script src="kit/art_25_21.js?v=72c9a840"></script>
-<script src="kit/art_25_22.js?v=d27e72ee"></script>
-<script src="kit/art_25_22_mole_n.js?v=1f08a08f"></script>
-<script src="kit/art_25_22_mole_rear.js?v=c1ad487a"></script>
-<script src="kit/art_25_22_mole_s.js?v=92c2d0eb"></script>
-<script src="kit/art_25_22_mole_w1.js?v=185d0db9"></script>
-<script src="kit/art_25_22_mole_w2.js?v=9cd8e163"></script>
-<script src="kit/art_25_22_strand.js?v=e205cf51"></script>
-<script src="kit/art_25_22_walls.js?v=79b352a4"></script>
-<script src="kit/art_25_23_lane.js?v=2f86eec2"></script>
-<script src="kit/art_25_23_lane2.js?v=32c49857"></script>
-<script src="kit/art_25_23_lane3.js?v=d88efdf3"></script>
-<script src="kit/art_25_23_marks.js?v=affa12f6"></script>
-<script src="kit/art_25_24.js?v=191ff45a"></script>
-<script src="kit/art_25_25.js?v=d0627250"></script>
-<script src="kit/art_25_25_marks.js?v=d2d13d5d"></script>
-<script src="kit/art_25_26.js?v=635ac39b"></script>
-<script src="kit/art_25_26_logos.js?v=4b237908"></script>
-<script src="kit/art_26_21.js?v=4d7c0c35"></script>
-<script src="kit/art_26_22.js?v=f1de5fec"></script>
-<script src="kit/art_26_22_bins.js?v=206558e2"></script>
-<script src="kit/art_26_22_cruise.js?v=bd95351c"></script>
-<script src="kit/art_26_22_door.js?v=7c00527e"></script>
-<script src="kit/art_26_22_walls.js?v=0e1c8a97"></script>
-<script src="kit/art_26_23_carrington.js?v=cb0ac262"></script>
-<script src="kit/art_26_23_eggins.js?v=69671e0b"></script>
-<script src="kit/art_26_23_keen.js?v=415d7d1f"></script>
-<script src="kit/art_26_23_keen_e.js?v=63fb795a"></script>
-<script src="kit/art_26_23_lane2.js?v=8bbbe4f2"></script>
-<script src="kit/art_26_23_magellan.js?v=55f7144a"></script>
-<script src="kit/art_26_23_walls.js?v=029be45e"></script>
-<script src="kit/art_26_24.js?v=ac64a570"></script>
-<script src="kit/art_26_25.js?v=db883585"></script>
-<script src="kit/art_26_26.js?v=3b5ef25f"></script>
-<script src="kit/art_27_22.js?v=e4256807"></script>
-<script src="kit/art_27_23.js?v=255d5f15"></script>
-<script src="kit/art_27_23_walls.js?v=aa694ebf"></script>
-<script src="kit/art_27_24.js?v=d3d6af95"></script>
-<script src="kit/art_27_25.js?v=1d090bb0"></script>
-<script src="kit/art_27_25_brake.js?v=23638c51"></script>
-<script src="kit/art_27_25_dawson.js?v=94a1324a"></script>
-<script src="kit/art_27_25_shell.js?v=aaf360e0"></script>
-<script src="kit/art_27_25_show.js?v=26cb63ce"></script>
-<script src="kit/art_27_26.js?v=7c732343"></script>
-<script src="kit/art_27_26_logos.js?v=e0bb8d37"></script>
-<script src="kit/art_28_21.js?v=d7d1352a"></script>
-<script src="kit/art_28_22.js?v=a2689696"></script>
-<script src="kit/art_28_23.js?v=a793df5b"></script>
-<script src="kit/art_bankside.js?v=4594162a"></script>
-<script src="kit/art_bankside.js?v=4594162a"></script>
-<script src="kit/art_carrington_east.js?v=50e9820c"></script>
-<script src="kit/art_carrington_east.js?v=50e9820c"></script>
-<script src="kit/art_corner_row.js?v=5567cc2b"></script>
-<script src="kit/art_corner_row.js?v=5567cc2b"></script>
-<script src="kit/art_logos.js?v=f7dde898"></script>
-<script src="kit/art_magellan_far.js?v=5197f6da"></script>
-<script src="kit/art_magellan_far.js?v=5197f6da"></script>
-<script src="kit/art_magellan_south.js?v=c4be96ef"></script>
-<script src="kit/art_magellan_south.js?v=c4be96ef"></script>
-<script src="kit/art_molesworth_north.js?v=906ee7e3"></script>
-<script src="kit/art_molesworth_north.js?v=906ee7e3"></script>
-<script src="kit/art_molesworth_south.js?v=cff3519d"></script>
-<script src="kit/art_molesworth_south.js?v=cff3519d"></script>
-<script src="kit/art_molesworth_west.js?v=d42452e7"></script>
-<script src="kit/art_molesworth_west.js?v=d42452e7"></script>
-<script src="kit/art_signs.js?v=6bb69f4b"></script>
-<script src="kit/art_t27_court.js?v=78eceee3"></script>
-<script src="kit/art_t27_court.js?v=78eceee3"></script>
-<script src="kit/art_t27_east.js?v=7942254a"></script>
-<script src="kit/art_t27_east.js?v=7942254a"></script>
-<script src="kit/art_t27_keen.js?v=9968f373"></script>
-<script src="kit/art_t27_keen.js?v=9968f373"></script>
-<script src="kit/art_t27_palms.js?v=92eeb561"></script>
-<script src="kit/art_t27_palms.js?v=92eeb561"></script>
-<script src="kit/art_t27_zadoc.js?v=518676e5"></script>
-<script src="kit/art_t27_zadoc.js?v=518676e5"></script>
-<script src="kit/art_tursa.js?v=555996d1"></script>
-<script src="kit/art_tursa.js?v=555996d1"></script>
+<script src="kit/art_25_22_yard.js?v=8b139b71"></script>
+<script src="kit/art_logos.js?v=3c6b2098"></script>
+<script src="kit/art_signs.js?v=89988fa6"></script>
 <script src="kit/builder.js?v=d77d8f9d"></script>
-<script src="kit/things.js?v=4e71269f"></script>
-<script src="kit/tilework.js?v=540b224a"></script>
-<script src="kit/tiles.js?v=7905b6fd"></script>
+<script src="kit/things.js?v=a1d88bf8"></script>
+<script src="kit/tilework.js?v=56153af0"></script>
+<script src="kit/tiles.js?v=5029d7f8"></script>
 <script>/* js/car.js */
 // The car for the drive view: an original five-door hatchback, 4.26 m long, built here from curves (no outside model).
 // The body is one smooth skin lofted through cross-sections; glass, lamps, grille, seams and trim are drawn on it by the
@@ -2284,6 +2237,7 @@ void main() {
   const KIND_GRIP = [0.62, 1.0, 0.74, 0.66, 0.96, 0.92, 1.0], KIND_ROLL = [0.055, 0.013, 0.03, 0.04, 0.016, 0.02, 0.013];   // grass, seal, gravel, dirt, path, kerb or island, deck
   const BK = 128;
   const bucket = mesh => {
+    if (mesh.userData.bucket) return mesh.userData.bucket;                              // sorted beside the page already
     const g = mesh.geometry, pos = g.attributes.position.array, idx = g.index.array, nt = idx.length / 3;
     const nbx = Math.ceil(L.EX / BK) + 1, nbz = Math.ceil(L.EZ / BK) + 1, cnt = new Uint32Array(nbx * nbz + 1), key = new Uint32Array(nt);
     for (let t = 0; t < nt; t++) {
@@ -2988,6 +2942,7 @@ void main() {
   const fail = e => {
     D.fatal = true;
     $('load').hidden = false; $('loadT').textContent = 'Could not load the model: ' + (e && e.message || e); console.error(e);
+    if (!$('loadAgain')) { const b = document.createElement('button'); b.id = 'loadAgain'; b.textContent = 'Try again'; b.style.cssText = 'justify-self:center;margin-top:12px;padding:10px 22px;font:600 15px sans-serif;cursor:pointer'; b.onclick = () => location.reload(); $('loadBar') ? $('loadBar').after(b) : $('load').appendChild(b); }
     D.problem('Start-up stopped: ' + (e && e.message || e)); if ($('failD')) { $('failD').hidden = false; $('failD').textContent = D.text(); }
   };
   // One layer at a time: a layer that fails is reported and left out; the rest of the model still loads.
@@ -2996,11 +2951,13 @@ void main() {
     catch (e) { D.layer(name, 'FAILED'); D.problem(name + ': ' + (e && e.message || e)); return false; }
   };
   try {
+    if (window.L3LOST) throw new Error('a file of the map did not arrive (' + window.L3LOST + '). Please check the connection.');      // better no map than one without its walls or signs
     if (typeof THREE === 'undefined') throw new Error('the 3D library did not load (cdnjs.cloudflare.com could not be reached from this network)');
     if (!THREE.OrbitControls) throw new Error('the camera controls did not load (cdn.jsdelivr.net could not be reached from this network)');
     if (!L.initRenderer) throw new Error('part of the page\'s own code did not run');
     const getMeta = async () => {                                  // always the current index of the model, never a cached one
       let r;
+      for (let n = 0; n < 4; n++) try { r = await fetch('meta.json', { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (e) { await new Promise(f => setTimeout(f, 300 * 2 ** n)); }
       try { r = await fetch('meta.json', { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); } catch (e) { r = await fetch('meta.json'); }
       if (!r.ok) throw new Error('the model index (meta.json) did not load, HTTP ' + r.status);
       return r.json();
@@ -3048,6 +3005,7 @@ void main() {
     }
 
 
+    if (L.tileMap && L.tileMap.start) { await L.tileMap.start(); const t = L.tileMap.list[0]; if (t && t.ring && !/^#(map|drive)$/.test(location.hash)) { L.startAt = t.start; L.easy = L.covered(t.start[0], t.start[1], 100); } }      // where the walk begins, and whether finished blocks are all there is around it
     L.say('Loading aerial imagery');
     await L.initTiles(meta);
     L.buildTerrain(meta);
@@ -3055,13 +3013,13 @@ void main() {
     await L.buildBuildings(meta);
     if (meta.facades && meta.facades.walls) await step('photo walls', () => L.buildFacades(meta));
     L.say('Laying roads and bridges');
-    await L.buildRoads();
+    await L.buildRoads(); if (!L.easy) await L.laySurfaces();
     await step('river', () => L.buildWater());
     L.say('Planting ' + meta.trees.count.toLocaleString() + ' trees');
     await step('trees', () => L.buildTrees(meta));
     await step('street assets', () => L.buildStreet());
-    if (meta.fences) await step('fences and walls', () => L.buildFences());
-    if (meta.cars && meta.cars.count) await step('vehicles', () => L.buildCars(meta));
+    const things = async () => { if (meta.fences) await step('fences and walls', () => L.buildFences()); if (meta.cars && meta.cars.count) await step('vehicles', () => L.buildCars(meta)); };
+    if (!L.easy) await things(); else L.started.then(async () => { await L.laySurfaces(); await things(); });
 
     // ---- flood: flat water at the chosen level, spread from the river through cells whose crossing level it exceeds
     const n = G.w * G.h, H = L.H, bx = L.bx, by = L.by, W = G.w;
