@@ -8,6 +8,9 @@
     for (let i = 0; i < D.length; i++) { const q = new Path2D(D[i]); g.fillStyle = g.strokeStyle = C[i]; g.lineWidth = 1.4; g.stroke(q); g.fill(q); }
     g.fillStyle = 'rgba(16,14,20,' + br + ')'; for (let v = Math.ceil(o[1] / .086) * .086; v > o[1] - m[1]; v -= .086) { const n = Math.round(v / .086); g.fillRect((o[0] - 21.4) * 300, (4.75 - v) * 300, m[0] * 300, 2.4); for (let u = Math.floor(o[0] / .24) * .24 + (n & 1) * .12; u < o[0] + m[0]; u += .24) g.fillRect((u - 21.4) * 300, (4.75 - v) * 300, 2.2, .086 * 300); }
     g.restore(); };
-  ART.t25_23_paradox = (g, W, H, r, s) => go(g, W, H, s, C, D, '#1f2027', .16, R => { R(20.5, 21.68, .07, 3.07, '#5b5a66'); R(22.63, 26.4, .42, .53, '#d4bb8c'); R(26.33, 26.45, .42, 1.8, '#b0603f'); R(22.45, 30.7, 4.5, 4.6, '#d4bb8c'); });
+  ART.t25_23_paradox = (g, W, H, r, s) => { go(g, W, H, s, C, D, '#1f2027', .16, R => { R(20.5, 21.68, .07, 3.07, '#5b5a66'); R(22.63, 26.4, .42, .53, '#d4bb8c'); R(26.33, 26.45, .42, 1.8, '#b0603f'); R(22.45, 30.7, 4.5, 4.6, '#d4bb8c'); });
+    const m = s.m || [9.3, 4.72], o = s.o || [21.45, 4.62], q = (w, ...p) => { g.lineWidth = w; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };      // question mark: strokes read in SfMm
+    g.save(); g.scale(W / m[0] / 300, H / m[1] / 300); g.translate(-(o[0] - 21.4) * 300, -(4.75 - o[1]) * 300); g.fillStyle = '#1f2027'; g.fillRect(2642, 76, 134, 244); g.strokeStyle = '#c6c7d2';
+    q(8, [2652, 91], [2766, 87]); q(9, [2659, 92], [2685, 162]); q(14, [2747, 92], [2755, 140], [2711, 200], [2711, 247]); q(8, [2690, 260], [2742, 312]); q(8, [2749, 263], [2682, 311]); g.restore(); };
   ART.t25_23_peacock = (g, W, H, r, s) => go(g, W, H, s, C2, D2, '#a55f58', .14);
 })(window.L3);
