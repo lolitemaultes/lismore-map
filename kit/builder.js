@@ -5,7 +5,7 @@
   const dark = '#141416';
   // ---- shop interior seen through the glass: floor, side walls, ceiling lights and a stocked back wall
   const mix = (hex, f) => { const c = new T.Color(hex), g = (c.r + c.g + c.b) / 3, k = .8; return `rgb(${[c.r, c.g, c.b].map(v => Math.max(0, Math.min(255, (g + (v - g) * k) * 255 * f)) | 0)})`; };
-  const inside = (B, G, F, u0, u1, v0, v1, d, kind, seed) => { const w0 = -.12, w1 = -d; wq(B, 'lit', F, u0, u1, v0, v1, w1, kind === 'dark' ? '#2b2a29' : '#3d3731');
+  const inside = (B, G, F, u0, u1, v0, v1, d, kind, seed, gl) => { const w0 = -Math.max(.12, gl || 0), w1 = -d; wq(B, 'lit', F, u0, u1, v0, v1, w1, kind === 'dark' ? '#2b2a29' : '#3d3731');
     B.quad('lit', F.at(u0, v0, w0), F.at(u1, v0, w0), F.at(u1, v0, w1), F.at(u0, v0, w1), kind === 'dark' ? '#33302d' : '#4a4139'); B.quad('lit', F.at(u0, v1, w0), F.at(u0, v1, w1), F.at(u1, v1, w1), F.at(u1, v1, w0), '#6b655c');
     B.quad('lit', F.at(u0, v0, w0), F.at(u0, v0, w1), F.at(u0, v1, w1), F.at(u0, v1, w0), '#443d36'); B.quad('lit', F.at(u1, v0, w1), F.at(u1, v0, w0), F.at(u1, v1, w0), F.at(u1, v1, w1), '#3a342e');
     if (kind === 'dark') return; const r = rnd(seed), pal = kind === 'clothes' ? ['#a33b3b', '#27406b', '#d8cfc0', '#3d5a45', '#c98a3a', '#1f1f24', '#b9a7c9'] : kind === 'cafe' ? ['#8a5a34', '#c9b089', '#3b2a20', '#e0d6c4'] : ['#b5523b', '#d9a441', '#47705f', '#e6dccb', '#31476b', '#7d4f7a', '#8c8a84'];
@@ -26,7 +26,7 @@
     const cols = i.cols || 1, rows = i.rows || [], mw = i.mw || .045; if (Array.isArray(cols)) for (const c of cols) fr(c - mw / 2, c + mw / 2, v0, v1); else for (let c = 1; c < cols; c++) { const u = u0 + (u1 - u0) * c / cols; fr(u - mw / 2, u + mw / 2, v0, v1); }
     for (const v of rows) fr(u0, u1, v - mw / 2, v + mw / 2);
     if (k === 'door' && i.solid) { wq(B, 'paint', F, u0 + f, u1 - f, v0, v1 - f, -d, i.solid); box(B, 'steel', F, u1 - f - .14, u1 - f - .1, v0 + .95, v0 + 1.1, -d, -d + .06, '#bbbbbb'); return; }
-    if (i.inside) { wq(B, 'glass', F, u0 + f, u1 - f, v0 + f, v1 - f, -d, i.glass || '#c9d6d6'); inside(B, G, F, u0, u1, v0, v1, i.deep || 3, i.inside, seed); }
+    if (i.inside) { wq(B, 'glass', F, u0 + f, u1 - f, v0 + f, v1 - f, -d, i.glass || '#c9d6d6'); inside(B, G, F, u0, u1, v0, v1, i.deep || 3, i.inside, seed, d); }
     else { const cu = [u0 + f, ...(Array.isArray(cols) ? cols : Array.from({ length: cols - 1 }, (_, c) => u0 + (u1 - u0) * (c + 1) / cols)), u1 - f].sort((x, y) => x - y), rv = [v0 + f, ...rows, v1 - f].sort((x, y) => x - y), pr = rnd(seed * 7 + 5);      // every pane hangs a hair differently, so reflections break up as in real windows
       for (let x = 0; x + 1 < cu.length; x++) for (let y = 0; y + 1 < rv.length; y++) { const s = Math.min(.018, .016 * Math.min(cu[x + 1] - cu[x], rv[y + 1] - rv[y])), p = (pr() - .5) * 2 * s, q = (pr() - .5) * 2 * s; B.quad('dglass', at(cu[x], rv[y], -d - p - q), at(cu[x + 1], rv[y], -d + p - q), at(cu[x + 1], rv[y + 1], -d + p + q), at(cu[x], rv[y + 1], -d - p + q), i.glass || '#2c353b', [0, 0, 1, 0, 1, 1, 0, 1]); } if (i.blind) wq(B, 'matt', F, u0 + f, u1 - f, v1 - f - (v1 - v0) * i.blind, v1 - f, -d + .042, i.blindc || '#cfc9bd'); }
     if (k === 'door') { const n = i.leaves || 1; for (let q = 0; q < n; q++) { const u = u0 + (u1 - u0) * (n === 1 ? .88 : (q + (q % 2 ? .12 : .88)) / n); box(B, 'steel', F, u - .015, u + .015, v0 + .85, v0 + 1.25, -d + .06, -d + .09, '#c8c8c8'); } } if (i.sill) box(B, 'render', F, u0 - .06, u1 + .06, v0 - .08, v0, -.02, .06, i.sill);
