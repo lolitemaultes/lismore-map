@@ -44,8 +44,9 @@
     t26_23_fundamental(g, W, H) { R(g, 0, 0, W, H, '#85608c'); el(g, W * .5, H * .5, W * .44, H * .42, '#d3c24a'); fit(g, 'FUNDAMENTAL', W * .5, H * .39, H * .25, W * .66, '#524a86', SE, 700); fit(g, 'Food', W * .34, H * .66, H * .24, W * .2, '#524a86', CU, 600); fit(g, 'Store', W * .66, H * .66, H * .24, W * .22, '#524a86', CU, 600); path(g, W, H, [[.47, .8], [.5, .66], [.54, .54]], null, '#524a86', H * .02, 1); for (const k of [0, 1, 2]) el(g, W * (.5 + .015 * k), H * (.68 - .06 * k), W * .018, H * .025, '#524a86', null, 0, -.6); },
     t26_23_side111(g, W, H, r, s) { g.clearRect(0, 0, W, H); const k = mpp(W, s), X = u => (u - s.o[0]) * k, Y = v => (s.o[1] - v) * k, bw = .24 * k, bh = .086 * k;
       const wall = (a, b, top, cs, rag) => { for (let v = 0, j = 0; v < 4.15; v += .086, j++) for (let u = a - (j % 2) * .12; u < b; u += .24) { const t = top(u) + (r() - .5) * rag; if (v > t) continue; g.fillStyle = cs[(r() * cs.length) | 0]; g.fillRect(X(Math.max(a, u)) + .5, Y(v + .086) + .5, Math.min(bw, X(b) - X(u)) - 1, bh - 1); } };
-      const GR = ['#8d9f7d', '#93a583', '#879977', '#98a988'];
-      wall(7.3, 9.5, u => 3.9, GR, .1); },
+      const GR = ['#dedcd2', '#e4e2d8', '#d6d4c9', '#e8e6dd'];  // whitewash (s1zu), was green
+      R(g, X(7.3), Y(3.9), 2.45 * k, 4 * k, '#cdcabf'); wall(7.3, 9.75, u => 3.9, GR, .1); },
+    t26_23_nopark(g, W, H) { g.clearRect(0, 0, W, H); g.font = `italic 700 ${H * .95}px "Arial Narrow", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e2dfd8'; g.fillText('NO PARKING.', W / 2, H * .52, W * .98); },  // white hand lettering beside the door (mIob9)
     // ---- Eggins Lane rears of 112 to 115 and 121 to 123
     t26_23_tagset(g, W, H, r, s) { g.clearRect(0, 0, W, H); scrawl(g, W, H, r, s.n || 12, s.cs || ['#1f1f24', '#1f1f24', '#8f2f36'], mpp(W, s) * (s.lw || .022), .04, .96, .06, .94); },
     t26_23_flowerlady(g, W, H, r) { R(g, 0, 0, W, H, '#2a6f74'); for (let i = 0; i < 260; i++) { const x = r() * W, y = r() * H; el(g, x, y, W * .035, W * .009, ['#1f5a5e', '#3a8a86', '#2f5f4a', '#4a7a4f'][i % 4], null, 0, r() * 3); }
