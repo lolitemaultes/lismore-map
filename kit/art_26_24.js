@@ -3,7 +3,10 @@
 const T=(g,s,x,y,h,c,f,o)=>{ o=o||{}; g.save(); g.translate(x,y); if(o.a)g.rotate(o.a); g.font=(o.w||'bold')+' '+h+'px '+(f||'Arial,sans-serif'); g.textAlign=o.al||'center'; g.textBaseline='middle'; const m=g.measureText(s).width; if(o.fit&&m>o.fit)g.scale(o.fit/m,1); if(o.stroke){g.strokeStyle=o.stroke;g.lineWidth=o.lw||h*.12;g.strokeText(s,0,0);} g.fillStyle=c; g.fillText(s,0,0); g.restore(); };
 L.T2624=T;
 const diag=(g,W,H,x0,y0,x1,y1,th,bg,lines,c,f)=>{ const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0); g.save(); g.translate((x0+x1)/2,(y0+y1)/2); g.rotate(a); g.fillStyle=bg; g.fillRect(-l/2,-th/2,l,th); lines.forEach((t,i)=>T(g,t,0,th*(lines.length>1?(i-.5)*.44:0),th*(lines.length>1?.42:.6),c,f,{fit:l*.94})); g.restore(); };
-ART.t26_24_antL=(g,W,H,r,s)=>{ g.clearRect(0,0,W,H); diag(g,W,H,W*.03,H*.88,W*.97,H*.12,H*.18,'#3c4140',['Antiques & Garage'],'#c5cfc0','Georgia,serif'); };
+ART.t26_24_antL=(g,W,H)=>{ g.clearRect(0,0,W,H); g.save(); g.scale(W/591,H/464); g.translate(-299,-140); const P=(t,v)=>[303+579*t+(19-13*t)*v,494-344*t+(108-3*t)*v]; g.fillStyle='#41464a'; g.beginPath(); for(const [t,v] of [[0,0],[1,0],[1,1],[0,1]]) g.lineTo(...P(t,v)); g.fill(); let n=7; const R=()=>(n=n*16807%2147483647)/2147483647; g.lineCap='round';
+  const L=[.035,.085,.135,.185,.235,.285,.335,.385,.43,.475,.6,.65,.7,.75,.8,.85,.9,.955];      // pale scrolled letters, too worn to read in r_RY: only their places, weight and colours are taken over
+  L.forEach((t,i)=>{ const c=i===12||i===13?'#cfc48a':'#d3d7d4'; g.strokeStyle=c; for(let q=0;q<3;q++){ g.lineWidth=5+4*R(); const a=[t-.018+.036*R(),.2+.12*R()],b=[t-.018+.036*R(),.72+.12*R()],m=[t-.045+.09*R(),.35+.3*R()]; g.beginPath(); g.moveTo(...P(...a)); g.quadraticCurveTo(...P(...m),...P(...b)); g.stroke(); } g.lineWidth=5; const o=P(t+.008,.3+.4*R()); g.beginPath(); g.arc(o[0],o[1],9,R()*3,R()*3+4); g.stroke(); });
+  g.lineWidth=3; g.strokeStyle='#8b9092'; for(let i=0;i<9;i++){ const t=.5+.09*R(), a=P(t,.25+.5*R()); g.beginPath(); g.arc(a[0],a[1],6+5*R(),0,4); g.stroke(); } g.restore(); };
 })(window.L3);
 (function(L){ const {ART}=L.kitParts,T=L.T2624;
 // three marks opening to the right: two slim crescents and a big C
@@ -20,6 +23,7 @@ ART.t26_24_con=(g,W,H)=>{ g.fillStyle='#e6e1ec'; g.fillRect(0,0,W,H); const a=W/
 ART.t26_24_mas=(g,W,H)=>{ g.clearRect(0,0,W,H); const m=W/8.7, X=u=>(u-6.25)*m, w=(s,a,b)=>{ const f=1.22, h=.49*m; g.save(); g.translate(X(a),(8.65-8.2)*m); g.scale(f,1); g.font='700 '+h+'px Arial,sans-serif'; g.textAlign='left'; g.textBaseline='alphabetic'; const L=[...s].map(c=>g.measureText(c).width), k=((b-a)*m/f-L.reduce((p,q)=>p+q,0))/(s.length-1); let x=0; for(let i=0;i<s.length;i++){ g.fillText(s[i],x,0); x+=L[i]+k; } g.restore(); }; g.fillStyle='#c08a70'; w('MASONIC',6.78,10.3); w('TEMPLE',10.87,14.3); for(const u of [6.42,14.76]) for(const v of [8.27,8.46]) { g.beginPath(); g.arc(X(u),(8.65-v)*m,.035*m,0,7); g.fill(); } };      // letters and colons read off x3xK, wU7V, S-Rq
 // square and compasses
 ART.t26_24_sq=(g,W,H)=>ART.sqcomp(g,W,H,'#7d4238','#cdb7a6');
+ART.t26_24_sqm=(g,W,H)=>{ g.clearRect(0,0,W,H); g.save(); g.scale(W/356,H/360); g.translate(-566,-122); g.strokeStyle='#4a2a2c'; g.fillStyle='#4a2a2c'; g.lineJoin='miter'; g.lineWidth=17; g.beginPath(); g.moveTo(616,470); g.lineTo(738,158); g.lineTo(876,470); g.stroke(); g.lineWidth=40; g.beginPath(); g.moveTo(600,206); g.lineTo(742,356); g.lineTo(901,214); g.stroke(); g.beginPath(); g.arc(740,151,27,0,7); g.fill(); g.restore(); };      // square and compasses over the doors: heavy dark arms, traced off wU7V
 ART.t26_24_sqd=(g,W,H)=>ART.sqcomp(g,W,H,'#46222a','#5a2c34');      // the same mark in dark relief on the pillars
 ART.t26_24_sqb=(g,W,H)=>ART.sqcomp(g,W,H,'#4a5c9c','#b9c8dc');
 const poly_=(g,a,c)=>{ g.fillStyle=c; g.beginPath(); a.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); g.fill(); };
