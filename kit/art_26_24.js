@@ -37,6 +37,7 @@ ART.t26_24_heart=(g,W,H)=>{ g.save(); g.scale(W/40,H/40); poly_(g,[[20,38],[2,18
 (function(L){ const {ART}=L.kitParts,T=L.T2624; ART.t26_24_1902=(g,W,H)=>{ g.clearRect(0,0,W,H); T(g,'1902',W/2,H*.52,H*.95,'#7d3a35','"Trebuchet MS",Arial,sans-serif',{fit:W*.95}); }; })(window.L3);
 (function(L){ const {ART}=L.kitParts,T=L.T2624;
 ART.t26_24_slots=(g,W,H)=>{ g.clearRect(0,0,W,H); g.fillStyle='#5f594e'; const n=Math.round(W/60/.3); for(const v of [.18,.26,.34,.42,1.16,1.24,1.32,1.4,1.58,1.66,1.74,1.82,2.17,2.25,2.33,2.41]) for(let i=0;i<n;i++) g.fillRect(W*(i+.5)/n-W*.018*8/n,H*(1-v/2.45)-H*.004,W*.036*8/n,H*.011); };
+ART.t26_24_slot4=(g,W,H)=>{ g.clearRect(0,0,W,H); g.fillStyle='#5f594e'; const n=Math.round(W/60/.3); for(let r=0;r<4;r++) for(let i=0;i<n;i++) g.fillRect(W*(i+.5)/n-W*.018*8/n,H*(r+.5)/4-H*.04,W*.036*8/n,H*.085); };
 ART.t26_24_24=(g,W,H)=>{ g.clearRect(0,0,W,H); g.fillStyle='#25221f'; g.fillRect(0,H*.46,W*.2,H*.18); T(g,'24 HR. ACCESS',W*.63,H*.42,H*.86,'#25221f','"Arial Narrow",Arial,sans-serif',{fit:W*.73}); g.fillStyle='#a2473a'; g.fillRect(W*.27,H*.9,W*.72,H*.07); };
 ART.t26_24_317=(g,W,H)=>{ g.fillStyle='#d5dbd6'; g.fillRect(0,0,W,H); g.fillStyle='#222a38'; g.fillRect(W*.02,H*.03,W*.96,H*.94); T(g,'117',W/2,H*.4,H*.78,'#eef0c8','Arial,sans-serif',{fit:W*.84}); T(g,'Magellan',W/2,H*.84,H*.24,'#dfe3bd','Arial,sans-serif',{fit:W*.84}); };
 })(window.L3);
