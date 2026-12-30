@@ -141,18 +141,6 @@
     P.band(1.75, 1.98, '#1d1a1a'); P.word('BIN YOUR', -.4, 1.865, .15, .42, '#e9dcae'); P.word('BUTTS', .08, 1.865, .15, .3, '#e9dcae'); P.word('BIN IT', .46, 1.865, .15, .3, '#e9dcae');
     P.band(1.98, 2.3, '#8f8a80'); for (const [u, c] of [[-.5, '#e9e7df'], [-.1, '#dcdad2'], [.3, '#e6e3d8']]) { P.poly([[u, 2.0], [u + .16, 2.0], [u + .16, 2.27], [u, 2.27]], c); P.line([[u + .03, 2.2], [u + .13, 2.2]], .012, '#8a3f3a'); P.line([[u + .03, 2.14], [u + .13, 2.14]], .008, '#55585c'); P.line([[u + .03, 2.09], [u + .11, 2.09]], .008, '#55585c'); } });
   // pW5 before Planet Music: pale waves in blue, green and rose with a black branch, pale green band, blue drops and fine lines, green rings; green leaves on the south side (Dfw87, BkRPG)
-  ART.t26_23_pole5 = poleArt(1.54, 1.95, (P, r) => {
-    P.band(0, 1.95, '#e4e6e2'); const w = (j, u) => .12 + .1 * j + .13 * Math.sin(u * 4.08 + .5 * j) + .03 * Math.sin(u * 8.16 + j), U = [...Array(40).keys()].map(i => -.77 + i * .0395), C = ['#d98f86', '#a9d6c2', '#e9efe8', '#5fa3c9', '#2f6fa6', '#8fcdb8', '#dfeaf0'];
-    for (let j = 6; j >= 0; j--) { P.poly([...U.map(u => [u, w(j, u)]), [.77, 0], [-.77, 0]], C[j]); P.line(U.map(u => [u, w(j, u)]), .007); }
-    P.line([[.08, .3], [.1, .5], [.06, .78]], .028); P.line([[.1, .5], [.18, .66], [.2, .8]], .018); P.line([[.09, .42], [.0, .62], [-.05, .76]], .014);
-    P.poly([...U.map(u => [u, .84 + .02 * Math.sin(u * 4.08)]), ...U.slice().reverse().map(u => [u, 1.03 + .03 * Math.sin(u * 4.08 + 1)])], '#c3dcae', .009); for (let i = 0; i < 5; i++) P.line(U.map(u => [u, .88 + .03 * i + .02 * Math.sin(u * 4.08 + .2 * i)]), .01, i % 2 ? '#a5c98f' : '#dbe9c9');
-    for (let i = 0; i < 9; i++) P.line(U.map(u => [u, 1.1 + .055 * i + .025 * Math.sin(u * 12.24 + i)]), .004, '#5b7f94');
-    for (const [u, v, a] of [[-.16, 1.18, .07], [-.07, 1.32, .055], [-.18, 1.42, .05], [.42, 1.25, .07], [.55, 1.4, .06]]) { P.poly([[u, v + a * 1.9], [u + a * .55, v + a * .6], [u + a, v - a * .3], [u + a * .6, v - a], [u, v - a * 1.2], [u - a * .6, v - a], [u - a, v - a * .3], [u - a * .55, v + a * .6]], '#3f86bd', .007); P.oval(u, v - a * .25, a * .4, a * .5, '#8fc3dd'); }
-    P.oval(.15, 1.28, .09, .14, '#e9ece8', .009); P.oval(.15, 1.28, .055, .09, null, .005);
-    for (const [u, v] of [[-.12, 1.64], [.45, 1.68]]) { P.oval(u, v, .13, .17, '#4fae78', .01); P.oval(u, v, .09, .12, '#a5d9b0', .006); P.oval(u, v, .055, .075, '#3f9a68', .006); P.oval(u, v, .02, .03, '#dff0dc'); }
-    for (let i = 0; i < 6; i++) P.line([[.1 + .035 * i, 1.55], [.1 + .035 * i, 1.75]], .008, '#4a5560');
-    for (const [u, v, a, q] of [[-.42, 1.28, .4, '#4f9a58'], [-.3, 1.12, -.5, '#6fb25f'], [-.5, 1.06, .2, '#3f8a5a'], [-.36, 1.46, -.2, '#7fbf6a']]) P.oval(u, v, .1, .14, q, .009, null, a); P.poly([[-.52, .62], [-.28, .7], [-.26, .98], [-.4, 1.02], [-.55, .9]], '#3a78b4', .009); P.poly([[-.12, 1.83], [-.02, 1.85], [-.02, 1.92], [-.12, 1.91]], '#b8483f');
-    P.band(0, .035, '#4a4540'); });
   // pW2: "clean drains" pole: yellow loops, white words on black, blue and mauve faces, white shells, chequered snake, green foot, brown stones (HhdNl, H1wbm, HReaP)
   ART.t26_23_pole2 = poleArt(1.34, 2.04, (P, r) => {
     P.band(0, 2.04, '#3d8a4c'); P.band(1.0, 2.0, '#d9b93a'); for (const [u, v, a, b] of [[-.1, 1.87, .09, .1], [.1, 1.88, .05, .075], [-.42, 1.88, .07, .1], [.4, 1.88, .1, .09], [-.3, 1.36, .08, .13], [.17, 1.36, .05, .1], [.52, 1.4, .08, .12]]) { P.oval(u, v, a, b, '#8a9a44', .012); P.oval(u, v, a * .66, b * .66, '#7a5a34', .008); P.oval(u, v, a * .36, b * .36, '#4f8a44', .006); }

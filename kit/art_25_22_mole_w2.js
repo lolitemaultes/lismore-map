@@ -34,12 +34,23 @@
   const rg = (g, W, H, x0, x1, y0, y1) => { const w = Math.min(W * (x1 - x0), H * (y1 - y0) * 912 / 312), q = w * 312 / 912; ART.rgordon(g, W * (x0 + x1) / 2 - w / 2, H * (y0 + y1) / 2 - q / 2, w); };      // the firm's mark, shared drawing in art_logos.js, never stretched
   N('rglogo', (g, W, H) => ART.rgordon(g, W * .079, 0, W * .915));      // plate 2.0 x .8 m on gFocQ
   N('rglogo2', (g, W, H) => { bg(g, W, H, '#dcdedd'); rg(g, W, H, .08, .92, .1, .9); });
-  N('rgsband', (g, W, H) => { bg(g, W, H, '#e8e9e8'); ART.rgordon(g, W * .033, H * .09, W * .197); tx(g, W, H, 'rgsrealestate.com.au', .26, .623, .52, .29, '#33363a'); tx(g, W, H, '6621 2288', .662, .953, .52, .42, '#26282b'); });      // 9.28 x .8 m, read on gFocQ
+  N('rgsband', (g, W, H) => { bg(g, W, H, '#e8e9e8'); ART.rgordon(g, W * .033, H * .09, W * .197); tx(g, W, H, 'rgsrealestate.com.au', .26, .628, .465, .29, '#33363a'); tx(g, W, H, '6621 2288', .662, .953, .52, .42, '#26282b'); });      // 9.28 x .8 m, read on gFocQ
   N('rgsm', (g, W, H) => { bg(g, W, H, '#e3e4e2'); rg(g, W, H, .04, .44, .12, .9); tx(g, W, H, '6621 2288', .55, .95, .36, .36, '#33363a'); tx(g, W, H, 'rgsrealestate.com.au', .53, .97, .74, .18, '#33363a'); });
+  N('rgsside', (g, W, H) => { bg(g, W, H, '#e3e4e2'); rg(g, W, H, .03, .57, .06, .94); tx(g, W, H, '6621 2288', .63, .955, .37, .25, '#33363a'); tx(g, W, H, 'rgsrealestate.com.au', .615, .97, .69, .13, '#33363a'); });      // awning end, IFql
   N('ministor', (g, W, H) => { bg(g, W, H, '#6d5a48'); for (let i = 0; i < 4; i++) { rc(g, W, H, .02, .98, .01 + .085 * i, .085 + .085 * i, '#e6e6e0'); tx(g, W, H, 'MINI', .12, .88, .048 + .085 * i, .055, '#26282b', C); } rc(g, W, H, .02, .98, .36, .99, '#e6e6e0'); 'STORAGE'.split('').forEach((c, i) => tx(g, W, H, c, .25, .75, .41 + .088 * i, .075, '#26282b')); });
   const pa = (g, x, y, s) => ART.brandpart(g, 'parrish', [0, 0, .279, 1], x, y, s * 1.2, s);
   N('parrish', (g, W, H, r, s) => { ART.brandmark(g, 'parrish', 0, H * .05, W * 1.067, H * .93); });
   N('rndwin', (g, W, H) => { const c = (r, f) => { g.fillStyle = f; g.beginPath(); g.arc(W / 2, H / 2, W * r, 0, 6.3); g.fill(); }; c(.49, '#d8d3ca'); c(.38, '#39434a'); g.fillStyle = '#5a6068'; g.fillRect(W * .485, H * .13, W * .03, H * .74); g.fillRect(W * .13, H * .485, W * .74, H * .03); });
   N('parrish2', (g, W, H) => { bg(g, W, H, '#e3e5e4'); ART.brandmark(g, 'parrish', W * .155, H * .13, W * .8, H * .58); rc(g, W, H, 0, 1, .84, 1, '#33393f'); });
   N('sherw', (g, W, H) => { ar(g, W / 2, H / 2, W * .48, '#d9dad4'); tx(g, W, H, 'THE', .38, .62, .28, .12, '#33363a'); tx(g, W, H, 'SHERWOOD', .12, .88, .5, .17, '#33363a'); tx(g, W, H, 'HOTEL', .3, .7, .72, .13, '#33363a'); });
+  N('sherwst', (g, W, H) => { ar(g, W / 2, H / 2, W * .48, '#d9dad4'); tx(g, W, H, 'THE', .38, .62, .28, .12, '#33363a'); tx(g, W, H, 'SHERWOOD', .12, .88, .5, .17, '#33363a'); tx(g, W, H, 'STAY', .36, .64, .72, .13, '#33363a'); });
+  N('shblk', (g, W, H) => { const s = W / 18.04, y = v => (3.55 - v) * s, x = u => (u - 22.1) * s; g.fillStyle = '#3b3b3d'; g.fillRect(0, 0, W, H);
+    for (let r = -2; r < 27; r++) { const v0 = 1.655 + (r - 13) * .1535, o = r % 2 ? 0 : .1525;
+      for (let k = -1; k < 61; k++) { const u0 = 22.205 + k * .305 + o, t = ((k * 73 + r * 151) % 17 + 17) % 17; g.fillStyle = t < 5 ? '#37373a' : t < 10 ? '#3d3c3c' : '#414042'; g.fillRect(x(u0) + .6, y(v0 + .1535) + .6, .305 * s - 1.1, .1535 * s - 1.1); }
+      g.fillStyle = '#747476'; g.fillRect(0, y(v0) - .5, W, 1); for (let k = -1; k < 61; k++) g.fillRect(x(22.205 + k * .305 + o) - .5, y(v0 + .1535), 1, .1535 * s); }
+    for (const [a, b, c, d] of [[22.72, 24.83, -.4, 3.3], [26.25, 28.13, 1.92, 3.28], [29.22, 31.95, 1.92, 3.28], [33.07, 35.75, 1.92, 3.28], [36.15, 39.75, -.4, 3.3]]) g.clearRect(x(a), y(d), (b - a) * s, (d - c) * s); });
+  N('bkdoor', (g, W, H) => { const r = W * .32; g.save(); g.beginPath(); g.moveTo(r, 0); g.lineTo(W, 0); g.lineTo(W, H - r); g.arcTo(W, H, W - r, H, r); g.lineTo(0, H); g.lineTo(0, r); g.arcTo(0, 0, r, 0, r); g.clip();
+    g.fillStyle = '#c9cbcd'; g.fillRect(0, 0, W, H); const a = H * .13, b = H * .85; for (let i = 0; i < 24; i++) { g.fillStyle = ['#8f6846', '#9b7350', '#84603f', '#a37a55'][i * 7 % 4]; g.fillRect(i * W / 24, a, W / 24 + 1, b - a); }
+    g.fillStyle = '#1c1b1b'; g.fillRect(W * .19, H * .215, W * .56, H * .175); g.fillStyle = '#8f9190'; g.fillRect(W * .25, H * .235, W * .44, H * .13); g.restore(); });
+  N('shdisc', (g, W, H) => { ar(g, W / 2, H / 2, W * .48, '#b8891d'); g.strokeStyle = '#6d5312'; g.lineWidth = W * .02; g.beginPath(); g.arc(W / 2, H / 2, W * .4, 0, 7); g.stroke(); });
 })(window.L3);
