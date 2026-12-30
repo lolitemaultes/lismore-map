@@ -12,7 +12,7 @@
   const cross = (g, x, y, s, c) => { for (const [a, b] of [[1, 0], [0, 1]]) { g.fillStyle = c; g.fillRect(x - (a ? s : s * .1), y - (b ? s : s * .1), a ? 2 * s : s * .2, b ? 2 * s : s * .2); } for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) pl(g, [[x + a * s * .7, y + b * s * .7], [x + a * s + b * s * .28, y + b * s + a * s * .28], [x + a * s - b * s * .28, y + b * s - a * s * .28]], c); };
   // ---- jeweller
   const diam = (x0, x1, x2) => (g, W, H, r) => { bg(g, W, H, '#3d4047'); g.fillStyle = '#34373d'; g.fillRect(0, H * .9, W, H * .1); g.fillRect(0, 0, W, H * .04); const k = (x2 - x0) / .578; ART.brandmark(g, 'diamondsplus', W * (x0 - .017 * k), H * .05, W * .64 * k, H * .9); dirt(g, W, H, r, 40, '#777c86', .3); };
-  N('diam', diam(.19, .72, .78)); N('diam2', diam(.33, .665, .695)); N('diam3', diam(.2, .72, .8));
+  N('diam', diam(.187, .72, .794)); N('diam2', diam(.334, .62, .646)); N('diam3', diam(.2, .72, .8));
   N('gold', (g, W, H, r) => { bg(g, W, H, '#8a6232'); for (let i = 0; i < 900; i++) { g.globalAlpha = .25 * r(); g.fillStyle = r() < .5 ? '#b98a4a' : '#5e4020'; const y = r() * H; g.fillRect(0, y, W, 1); g.fillRect(r() * W, 0, 1, H); g.fillRect(r() * W, r() * H, 6 * r(), 6 * r()); } g.globalAlpha = 1; });
   N('jewel', (g, W, H, r) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#2b2622'); q.addColorStop(.55, '#4a4038'); q.addColorStop(1, '#2a211d'); g.fillStyle = q; g.fillRect(0, 0, W, H);
     rc(g, W, H, 0, 1, .56, .6, '#6d4c33'); rc(g, W, H, 0, 1, .82, .86, '#7c5a3d'); rc(g, W, H, 0, 1, .86, 1, '#4a3325');

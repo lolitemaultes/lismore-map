@@ -43,4 +43,8 @@
   A('grille',(g,W,H)=>{ fill(g,W,H,'#3f4a5a'); g.strokeStyle='#c3c6c8'; g.lineWidth=W*.022; const s=W/9; for(let x=-H;x<W+H;x+=s){ g.beginPath(); g.moveTo(x,0); g.lineTo(x+H,H); g.moveTo(x+H,0); g.lineTo(x,H); g.stroke(); } });
   A('redplate',(g,W,H)=>{ fill(g,W,H,'#c23a30'); for(const [y,h] of [[.22,.1],[.44,.09],[.62,.09]]) rc(g,W*.12,H*y,W*.76,H*h,'#f0e6e2'); });      // red notice on the white post before No. 41
   for (const [n,b,c,d] of [['grilleb','#40372f','#85705c',13],['grillec','#262422','#a89b82',7]]) A(n,(g,W,H)=>{ fill(g,W,H,b); g.strokeStyle=c; g.lineWidth=W*.17/d; const s=W/d; for(let x=-H;x<W+H;x+=s){ g.beginPath(); g.moveTo(x,0); g.lineTo(x+H,H); g.moveTo(x+H,0); g.lineTo(x,H); g.stroke(); } });      // brown grille of No. 37, dark screens of the pink cottage
+  // painted by the owners on their dark green bin: oval with a 7, LITTLE KEEN, STREET (0JU6Q); slab letters
+  A('keenbin',(g,W,H)=>{ g.clearRect(0,0,W,H); const c='#c3c845', SL='Rockwell, "Roboto Slab", "Rokkitt", "DejaVu Serif", Georgia, serif', S=(t,x,y,s,w)=>T(g,t,x,y,s,c,SL,{w,line:c,lw:s*.1});
+    g.save(); g.beginPath(); g.ellipse(W*.535,H*.2,W*.155,H*.185,-.06,0,7); g.fillStyle=c; g.fill(); g.globalCompositeOperation='destination-out'; poly(g,'#000',[[W*.455,H*.125],[W*.628,H*.1],[W*.618,H*.15],[W*.53,H*.315],[W*.475,H*.325],[W*.56,H*.165],[W*.478,H*.178],[W*.468,H*.2],[W*.447,H*.2]]); g.restore();
+    S('LITTLE KEEN',W*.5,H*.545,H*.31,W*.97); S('STREET',W*.51,H*.85,H*.3,W*.49); });
 })(window.L3);

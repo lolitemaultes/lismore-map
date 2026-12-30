@@ -34,7 +34,7 @@
   const rg = (g, W, H, x0, x1, y0, y1) => { const w = Math.min(W * (x1 - x0), H * (y1 - y0) * 912 / 312), q = w * 312 / 912; ART.rgordon(g, W * (x0 + x1) / 2 - w / 2, H * (y0 + y1) / 2 - q / 2, w); };      // the firm's mark, shared drawing in art_logos.js, never stretched
   N('rglogo', (g, W, H) => ART.rgordon(g, W * .079, 0, W * .915));      // plate 2.0 x .8 m on gFocQ
   N('rglogo2', (g, W, H) => { bg(g, W, H, '#dcdedd'); rg(g, W, H, .08, .92, .1, .9); });
-  N('rgsband', (g, W, H) => { bg(g, W, H, '#e8e9e8'); ART.rgordon(g, W * .028, H * .1, W * .197); tx(g, W, H, 'rgsrealestate.com.au', .257, .622, .52, .29, '#33363a'); tx(g, W, H, '6621 2288', .657, .948, .52, .42, '#26282b'); });      // 9.28 x .8 m, read on gFocQ
+  N('rgsband', (g, W, H) => { bg(g, W, H, '#e8e9e8'); ART.rgordon(g, W * .033, H * .09, W * .197); tx(g, W, H, 'rgsrealestate.com.au', .26, .623, .52, .29, '#33363a'); tx(g, W, H, '6621 2288', .662, .953, .52, .42, '#26282b'); });      // 9.28 x .8 m, read on gFocQ
   N('rgsm', (g, W, H) => { bg(g, W, H, '#e3e4e2'); rg(g, W, H, .04, .44, .12, .9); tx(g, W, H, '6621 2288', .55, .95, .36, .36, '#33363a'); tx(g, W, H, 'rgsrealestate.com.au', .53, .97, .74, .18, '#33363a'); });
   N('ministor', (g, W, H) => { bg(g, W, H, '#6d5a48'); for (let i = 0; i < 4; i++) { rc(g, W, H, .02, .98, .01 + .085 * i, .085 + .085 * i, '#e6e6e0'); tx(g, W, H, 'MINI', .12, .88, .048 + .085 * i, .055, '#26282b', C); } rc(g, W, H, .02, .98, .36, .99, '#e6e6e0'); 'STORAGE'.split('').forEach((c, i) => tx(g, W, H, c, .25, .75, .41 + .088 * i, .075, '#26282b')); });
   const pa = (g, x, y, s) => ART.brandpart(g, 'parrish', [0, 0, .279, 1], x, y, s * 1.2, s);

@@ -93,4 +93,9 @@
   // blocks of 40 x 20 cm at 60 pixels a metre: cream, painted white, grey
   const blocks=(base,joint,dv,dirt)=>(g,W,H)=>{const r=rnd(5);g.fillStyle=base;g.fillRect(0,0,W,H);const w=24,h=12;for(let y=H,n=0;y>0;y-=h,n++)for(let x=-(n%2)*w/2;x<W;x+=w){const k=r();g.fillStyle=k<.5?`rgba(0,0,0,${dv*k})`:`rgba(255,255,255,${dv*(k-.5)})`;g.fillRect(x,y-h,w,h);}g.fillStyle=joint;for(let y=H,n=0;y>0;y-=h,n++){g.fillRect(0,y-1,W,1);for(let x=-(n%2)*w/2+w;x<W;x+=w)g.fillRect(x,y-h,1,h);}const q=g.createLinearGradient(0,H-H*.12,0,H);q.addColorStop(0,'rgba(90,70,50,0)');q.addColorStop(1,`rgba(90,70,50,${dirt})`);g.fillStyle=q;g.fillRect(0,0,W,H);};
   ART.t26_26_blkc=blocks('#ecd4a6','#c8b188',.09,.25);ART.t26_26_blkw=blocks('#eceae3','#d3cfc5',.04,.35);ART.t26_26_blkt=blocks('#eceae3','#d3cfc5',.04,0);ART.t26_26_blkg=blocks('#a39c8a','#878171',.14,.3);
+  // front of the red lane bin (OeYqt): white label with torn upper edge, hand-painted 175, yellow sticker with T at the right edge; transparent round them
+  ART.t26_26_binfront=(g,W,H)=>{const X=u=>(u+.2)/.485*W,Y=v=>(.9-v)/.54*H,P=(p,c)=>{g.beginPath();p.forEach(([u,v],i)=>g[i?'lineTo':'moveTo'](X(u),Y(v)));g.closePath();g.fillStyle=c;g.fill();};g.clearRect(0,0,W,H);
+    P([[-.018,.805],[.01,.79],[.03,.765],[.06,.77],[.075,.75],[.10,.765],[.12,.80],[.15,.785],[.206,.79],[.20,.73],[.222,.40],[.15,.395],[-.011,.409],[-.004,.60]],'#f1f0ea');P([[-.006,.515],[.215,.505],[.215,.500],[-.006,.510]],'#c9c8be');
+    P([[.232,.735],[.285,.735],[.283,.59],[.236,.59]],'#d9a83a');P([[.24,.715],[.279,.715],[.279,.69],[.266,.69],[.266,.61],[.253,.61],[.253,.69],[.24,.69]],'#2b2a22');
+    g.fillStyle='#eceae2';g.font=`bold ${Math.round(H*.062/.54*1.35)}px Arial,sans-serif`;g.textAlign='left';g.textBaseline='middle';[['1',-.175],['7',-.13],['5',-.08]].forEach(([c,u])=>g.fillText(c,X(u),Y(.815)));};
 })(window.L3);
