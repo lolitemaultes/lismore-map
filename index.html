@@ -241,7 +241,7 @@ addEventListener('error', function (ev) { var s = ev.target; if (!s || s.tagName
   window.L3LOST = s.src.replace(/.*\/|\?.*/g, ''); }, true);</script>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script>window.L3BUILD = "20261230023315";</script>
+<script>window.L3BUILD = "20261230052049";</script>
 <script>/* js/util.js */
 // Shared helpers: diagnostics, loading packed data, terrain heights, device budget.
 window.L3 = { $: id => document.getElementById(id) };
@@ -1801,7 +1801,7 @@ void main() {
 })(window.L3);
 
 </script>
-<script>window.L3FILES = {"work": "kit/tilework.js?v=68bcb181", "three": "lib/three.min.js", "kit": ["kit/kit.js?v=4f47a011", "kit/art.js?v=ebb616fa", "kit/art_25_22_strand.js?v=1f3410a8", "kit/art_25_22_yard.js?v=2f313aa0", "kit/art_25_24_lane.js?v=245478f9", "kit/art_26_22_chemfront.js?v=9aa9cabb", "kit/art_28_23_gr.js?v=db41eb99", "kit/art_logos.js?v=9cfcec0e", "kit/art_signs.js?v=20030b81", "kit/builder.js?v=e927fb34", "kit/things.js?v=0bc316a1"], "version": "04eaeb0b"};</script>
+<script>window.L3FILES = {"work": "kit/tilework.js?v=c59484e2", "three": "lib/three.min.js", "kit": ["kit/kit.js?v=4f47a011", "kit/art.js?v=ebb616fa", "kit/art_25_22_strand.js?v=1f3410a8", "kit/art_25_22_yard.js?v=2f313aa0", "kit/art_25_24_lane.js?v=245478f9", "kit/art_26_22_chemfront.js?v=9aa9cabb", "kit/art_28_23_gr.js?v=db41eb99", "kit/art_logos.js?v=9cfcec0e", "kit/art_signs.js?v=4b626e1a", "kit/builder.js?v=e927fb34", "kit/things.js?v=98a2f982"], "version": "ade51006"};</script>
 <script src="kit/kit.js?v=4f47a011"></script>
 <script src="kit/art.js?v=ebb616fa"></script>
 <script src="kit/art_25_22_strand.js?v=1f3410a8"></script>
@@ -1810,10 +1810,10 @@ void main() {
 <script src="kit/art_26_22_chemfront.js?v=9aa9cabb"></script>
 <script src="kit/art_28_23_gr.js?v=db41eb99"></script>
 <script src="kit/art_logos.js?v=9cfcec0e"></script>
-<script src="kit/art_signs.js?v=20030b81"></script>
+<script src="kit/art_signs.js?v=4b626e1a"></script>
 <script src="kit/builder.js?v=e927fb34"></script>
-<script src="kit/things.js?v=0bc316a1"></script>
-<script src="kit/tilework.js?v=68bcb181"></script>
+<script src="kit/things.js?v=98a2f982"></script>
+<script src="kit/tilework.js?v=c59484e2"></script>
 <script src="kit/tiles.js?v=2028d209"></script>
 <script>/* js/car.js */
 // The car for the drive view: an original five-door hatchback, 4.26 m long, built here from curves (no outside model).
@@ -2479,12 +2479,14 @@ void main() {
     S.q += ((MP + C.h * tyreX - 9000 * S.q) / C.Iy) * dt; S.p += ((MR + C.h * tyreY - 30000 * (S.roll - S.gr) - 2600 * S.p) / C.Ix) * dt;
     S.pitch = clamp(S.pitch + S.q * dt, S.gp - 0.22, S.gp + 0.22); S.roll = clamp(S.roll + S.p * dt, S.gr - 0.2, S.gr + 0.2);
     // ---- walls and rails of the detailed blocks: a part of the car that lies across one from the car's middle is pushed back
+    if (L.tileMap && L.tileMap.on.size) { if (!(Math.hypot(S.x - D.lx, S.z - D.lz) < 3)) D.loose = true; D.lx = S.x; D.lz = S.z; if (D.loose && !(L.tileMap.indoors && L.tileMap.indoors(S.x, S.z))) D.loose = false; }
     if (L.tileMap && L.tileMap.on.size) for (let go = 0; go < 3; go++) {
       const c4 = Math.cos(S.yaw), s4 = Math.sin(S.yaw), foot = S.y - C.h; let deep = 0, ux = 0, uz = 0, at = 0;
       for (let k = 0; k < OUT.length; k++) {
         const X = S.x + c4 * OUT[k][0] + s4 * OUT[k][1], Z = S.z + s4 * OUT[k][0] - c4 * OUT[k][1], t = L.tileMap.at(X, Z);
         if (t) for (const w of t.foot.at(X, Z).w) {
           if (w[4] > foot + 1.4 || w[5] < foot + .4) continue;
+          if (D.loose && w.length > 6) continue;      // a drawn house side does not stop a car that was put into a house (site/walk.js)
           const dx = w[2] - w[0], dz = w[3] - w[1], l = Math.hypot(dx, dz); if (l < .02) continue;
           const nx = -dz / l, nz = dx / l, a = (S.x - w[0]) * nx + (S.z - w[1]) * nz, b = (X - w[0]) * nx + (Z - w[1]) * nz; if (a * b > 0) continue;
           const f = a / (a - b || 1), along = ((S.x + (X - S.x) * f - w[0]) * dx + (S.z + (Z - S.z) * f - w[1]) * dz) / l; if (along < -.02 || along > l + .02) continue;
@@ -2881,7 +2883,7 @@ void main() {
 })(window.L3);
 
 </script>
-<script src="kit/walk.js?v=18ed5d2e"></script>
+<script src="kit/walk.js?v=73ca2f9a"></script>
 <script>/* js/app.js */
 // Boot, camera, flood fill, labels, building details, panel.
 (async function (L) {

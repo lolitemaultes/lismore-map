@@ -42,6 +42,22 @@
         if (i.k === 'void') { const d = -Math.max(.5, !i.inside || i.inside === 'dark' ? (i.deep || 4) - .1 : .7), h = y0 + i.r[3] + .5; seg(p(i.r[0], 0), p(i.r[0], d), lo, h); seg(p(i.r[0], d), p(i.r[1], d), lo, h); seg(p(i.r[1], d), p(i.r[1], 0), lo, h); } }
       if (len > u + .02) seg(p(u, 0), e, lo, hi);
     }
+    // drawn house sides without a `walls` entry (`sides`): only a piece that is closed from knee height to over 1.9 m above the ground, .6 m or longer, with the inside of its own house 1 m behind it and none 1 m before
+    // it: so no stair, deck, ladder, rail, fence, post or plant. In doubt it stays open (R32). The two numbers more (its way out) tell site/walk.js and the car that it lets out whoever was put into the house (R35).
+    for (const b of spec.buildings) {
+      if (!b.sides || !b.sides.length) continue; const F = [], big = b.sides.map(q => q[0]).filter(P => P && P.length > 2).map(P => { const X = P.map(p => p[0]), Y = P.map(p => p[1]), Z = P.map(p => p[2]), m = a => Math.max(...a) - Math.min(...a); return [Math.hypot(m(X), m(Z)) * m(Y), P]; }).filter(q => q[0] > .01).sort((a, e) => e[0] - a[0]);
+      for (const [, P] of big) { const [o, r, s] = P, ux = r[0] - o[0], uy = r[1] - o[1], uz = r[2] - o[2], vx = s[0] - o[0], vy = s[1] - o[1], vz = s[2] - o[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-5 || Math.abs(ny) / l > .3) continue;
+        const k = Math.hypot(nx, nz); nx /= k; nz /= k; const d = o[0] * nx + o[2] * nz; let f = F.find(f => Math.abs(f.nx * nx + f.nz * nz) > .999 && P.every(p => Math.abs(p[0] * f.nx + p[2] * f.nz - f.d) < .06)); if (!f) F.push(f = { nx, nz, d, t: [] }); f.t.push(P.map(p => [p[2] * f.nx - p[0] * f.nz, p[1]])); }
+      if (!F.length) continue; let R = null; const y0 = b.y0 || 0;
+      const roof = (x, z, g) => { if (!R) { R = []; for (const r of b.roofs || []) { if (b.walk && b.walk.includes(r.m)) continue; for (const t of r.tris || []) { const p = t.map(q => [q[0], q[2]]); R.push([p, Math.max(...t.map(q => q[1]))]); } if (r.poly && !(r.tris || []).length) R.push([r.poly, typeof r.v === 'number' ? y0 + r.v : 1e9]); } } return R.some(q => q[1] > g + 1.9 && inPoly(x, z, q[0])); };
+      for (const f of F) { let lo = 1e9, hi = -1e9; for (const t of f.t) for (const p of t) { lo = Math.min(lo, p[0]); hi = Math.max(hi, p[0]); } const D = .2, n = Math.round((hi - lo) / D); if (n < 3) continue; let from = -1, side = 0;
+        const at = u => [f.nx * f.d - f.nz * u, f.nz * f.d + f.nx * u], end = i => { if (from >= 0 && (i - from) * D >= .6) { const a = at(lo + from * D), e = at(lo + i * D), g = level((a[0] + e[0]) / 2, (a[1] + e[1]) / 2), w = [a[0], a[1], e[0], e[1], g - .5, g + 8, f.nx * side, f.nz * side]; span(Math.min(a[0], e[0]) - .5, Math.min(a[1], e[1]) - .5, Math.max(a[0], e[0]) + .5, Math.max(a[1], e[1]) + .5, q => q.w.push(w)); } from = -1; };
+        for (let i = 0; i < n; i++) { const u = lo + (i + .5) * D, p = at(u), g = level(p[0], p[1]), I = [];
+          for (const t of f.t) { let y0 = 1e9, y1 = -1e9; for (let k = 0; k < t.length; k++) { const a = t[k], e = t[(k + 1) % t.length]; if (Math.min(a[0], e[0]) > u || Math.max(a[0], e[0]) < u || a[0] === e[0]) continue; const y = a[1] + (e[1] - a[1]) * (u - a[0]) / (e[0] - a[0]); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } if (y1 > y0) I.push([y0, y1]); }
+          I.sort((a, e) => a[0] - e[0]); let top = g + .45; for (const [a, e] of I) { if (a > top + .15) break; top = Math.max(top, e); }
+          let s = 0; if (top > g + 1.9) { const a = roof(p[0] + f.nx, p[1] + f.nz, g), e = roof(p[0] - f.nx, p[1] - f.nz, g); s = a === e ? 0 : a ? -1 : 1; }      // the way out
+          if (!s || s !== side) { end(i); side = s; } if (s && from < 0) from = i; }
+        end(n); } }
     // bridge decks and raised paths: `walk` names the materials you can stand on, `rails` the barriers and fences that hold you
     for (const b of spec.buildings) {
       for (const r of b.rails || []) seg([r[0], r[1]], [r[2], r[3]], r[4], r[5]);

@@ -15,6 +15,7 @@
   // ---------------- Conway Plaza
   A('lease', (g, W, H) => { R(g, '#f0eee8', 0, 0, W, H); R(g, '#b9373a', 0, 0, W, H * .34); T(g, 'FOR', W / 2, H * .11, H * .15, '#fff'); T(g, 'LEASE', W / 2, H * .25, H * .15, '#fff', { mw: W * .85 }); lines(g, W, H, .42, .92, 6, '#6a6f74'); });
   A('plaza', (g, W, H) => { clr(g, W, H); T(g, 'CONWAY PLAZA', W / 2 + H * .03, H * .55, H * .82, '#4c6273', { mw: W * .96, fit: 1 }); T(g, 'CONWAY PLAZA', W / 2, H * .52, H * .82, '#7790a2', { mw: W * .96, fit: 1 }); });
+  A('exitonly', (g, W, H) => { R(g, '#eceef0', 0, 0, W, H); T(g, 'EXIT', W / 2, H * .34, H * .24, '#24262c', { mw: W * .56 }); T(g, 'ONLY', W / 2, H * .68, H * .24, '#24262c', { mw: W * .68 }); });
   A('notice', (g, W, H) => { R(g, '#ecebe6', 0, 0, W, H); lines(g, W, H, .12, .9, 8, '#7f858a'); });
   // training firm's window poster (H785 _4TW 3cjk): workman in navy with cap, tyre, white text sheet, dark red panel, slanting red line, blue foot with the real ETC mark (logo director's outline). The man is a plain figure without a face; the small print is not legible, strokes only
   A('etc', (g, W, H) => { const Q = (c, x, y, w, h) => R(g, c, x * W, y * H, w * W, h * H); R(g, '#c6c9c8', 0, 0, W, H); Q('#c9804e', .02, .01, .09, .1); Q('#d9ae2e', 0, .37, .055, .2);
