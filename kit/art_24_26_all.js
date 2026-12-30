@@ -183,13 +183,25 @@ const R=(g,c,x,y,w,h)=>{ g.fillStyle=c; g.fillRect(x,y,w,h); };
 ART.t24_26_petroind=(g,W,H)=>{ R(g,'#e4e8ea',0,0,W,H); T(g,'PETRO',W/2,H*.22,H*.47,'#2a5fa9','900','"Arial Black",Arial,sans-serif',W*.98); T(g,'INDUSTRIAL',W/2,H*.53,H*.19,'#6f8bb4','bold','Arial,sans-serif',W*.96);
   const c=['#d9a07a','#5a78b8','#e0b9a0','#cf8f78','#6f86bd','#dca184']; c.forEach((q,i)=>R(g,q,W*(.03+.158*i),H*.65,W*.145,H*.17)); T(g,'petroind.com',W/2,H*.92,H*.12,'#2f3f63','normal'); };
 ART.t24_26_classc1=(g,W,H)=>{ R(g,'#e4e8ea',0,0,W,H); T(g,'DIESEL',W/2,H*.15,H*.28,'#4a505c','900','Arial,sans-serif',W*.6); T(g,'COMBUSTIBLE LIQUID',W/2,H*.49,H*.24,'#7d838d','bold','Arial,sans-serif',W*.98); T(g,'CLASS C1',W/2,H*.83,H*.33,'#3c424e','900','Arial,sans-serif',W*.98); };
-ART.t24_26_tankno=(g,W,H)=>{ R(g,'#e4e8ea',0,0,W,H); [...'CIPU100000 3'].forEach((c,k)=>T(g,c,W/2,H*(.04+.083*k),W*.95,'#5a616b','bold')); };
+ART.t24_26_tankno=(g,W,H)=>{ R(g,'#e4e8ea',0,0,W,H); for(let k=0;k<12;k++) if(k!=10) R(g,k%3?'#6b727b':'#5f6670',W*(.14+.03*(k%2)),H*(.015+.083*k),W*(.7-.05*(k%3)),H*.05); };      // eleven marks, the last one apart: no photo (bqnA dOD3 jNRD cOxA pv-C) makes a single letter or figure legible, so plain strokes
 ART.t24_26_tanklab=(g,W,H)=>{ R(g,'#e4e8ea',0,0,W,H); R(g,'#8f8a60',0,0,W,H*.13); R(g,'#a9adb0',W*.2,H*.18,W*.6,H*.06); R(g,'#7d6473',0,H*.32,W,H*.17); R(g,'#d8b9c0',W*.18,H*.34,W*.64,H*.13); R(g,'#b8bcbe',W*.2,H*.54,W*.25,H*.06); R(g,'#b8bcbe',W*.58,H*.54,W*.25,H*.06); R(g,'#b9b064',0,H*.67,W,H*.14); for(let i=0;i<3;i++) R(g,'#777d80',W*(.08+.3*i),H*.85,W*.22,H*.12); };
-ART.t24_26_eggs=(g,W,H)=>{ R(g,'#eceeee',0,0,W,H); const f='"Comic Sans MS","Segoe Print",cursive,sans-serif'; T(g,"EGG'S",W*.36,H*.2,H*.27,'#3a3d44','bold',f,W*.46); T(g,'Today',W*.8,H*.2,H*.19,'#3a3d44','normal',f,W*.3); T(g,'2 doz',W*.32,H*.62,H*.34,'#3a3d44','normal',f,W*.5); T(g,'$',W*.7,H*.58,H*.28,'#3a3d44','normal',f); T(g,'10',W*.84,H*.8,H*.24,'#3a3d44','normal',f); };
+ART.t24_26_eggs=(g,W,H)=>{ R(g,'#eceeee',0,0,W,H); const f='"Comic Sans MS","Segoe Print",cursive,sans-serif'; T(g,"EGG'S",W*.36,H*.2,H*.27,'#3a3d44','bold',f,W*.46); T(g,'Today',W*.8,H*.2,H*.19,'#3a3d44','normal',f,W*.3); T(g,'$',W*.6,H*.64,H*.28,'#3a3d44','normal',f); 
+  // amount and price are scrawled and not certain in the photo (pv-C): strokes only
+  g.strokeStyle='#3a3d44'; g.lineWidth=W*.012; g.lineCap='round'; g.lineJoin='round'; const S=p=>{ g.beginPath(); p.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0]*W,q[1]*H)); g.stroke(); };
+  S([[.03,.44],[.08,.42],[.11,.5],[.1,.62],[.05,.74],[.02,.78]]); S([[.27,.6],[.23,.66],[.28,.68],[.24,.76],[.31,.7],[.33,.63],[.35,.72],[.4,.64],[.42,.7],[.47,.62]]); S([[.67,.83],[.67,.98]]); S([[.67,.84],[.76,.82],[.79,.9],[.76,.98],[.69,.99]]); };
+ART.t24_26_no49=(g,W,H)=>{ R(g,'#cbcdd0',0,0,W,H); T(g,'49',W/2,H*.52,H*.92,'#4d4f52','normal','Arial,sans-serif',W*.86); };      // house number of 552 (4Ni- hUUx)
 ART.t24_26_noentry=(g,W,H)=>{ R(g,'#eceeec',0,0,W,H); T(g,'NO',W/2,H*.33,H*.26,'#3b3e42','bold','Arial,sans-serif',W*.6); T(g,'ENTRY',W/2,H*.66,H*.24,'#3b3e42','bold','Arial,sans-serif',W*.86); };
 })(window.L3);
 
 })(); } catch (e) { bad.push('art_24_26_petro.js: ' + (e && e.message || e)); }
+/*== art_24_26_petrologo.js ==*/try { (function () {
+// PETRO INDUSTRIAL label on the diesel tank (request 350): the maker's own drawing out of its data sheet (art_logos.js, petroind and petroind_url), colours as faded in bqnA and dOD3
+(function (L) {
+  'use strict'; const { ART } = L.kitParts;
+  ART.t24_26_petrologo = (g, W, H) => { const k = W / .83, w = .77 * k, x = .03 * k; g.fillStyle = '#eff2f3'; g.fillRect(0, 0, W, H); ART.brandmark(g, 'petroind', x, .025 * k, w, 0, { c: ['#1f4a8c', '#e8a878', '#2b3566', '#f1ece8'] }); ART.brandmark(g, 'petroind_url', x + .135 * k, .475 * k, .5 * k, .076 * k, { c: '#3b4d78' }); };
+})(window.L3);
+
+})(); } catch (e) { bad.push('art_24_26_petrologo.js: ' + (e && e.message || e)); }
 /*== art_24_26_ramp.js ==*/try { (function () {
 // painted ramp wall of 555 Carrington Street side, 24_26 (logo director, 29 Dec): flowers and small figures of the painting, traced from yzwB 22 m and 9jXX 29 m (coarse, about 8 cm a point); what rails and pole hide stays plain wall
 (function (L) {
