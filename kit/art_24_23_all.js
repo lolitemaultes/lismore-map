@@ -124,6 +124,22 @@ const foot = (g, w, h, d, r) => { for (let i = 0; i < w / h * 90; i++) { const x
   ART.t24_23_gr_tag = wall('t24_23_gr_tag', 0, 0.36, 0.4, 0.36);
 })(window.L3);
 })(); } catch (e) { bad.push('art_24_23_gr.js: ' + (e && e.message || e)); }
+/*== art_24_23_house.js ==*/try { (function () {
+// Molesworth House, 24_23: hanging sign over the foot gate (white arrow up, wheelchair symbol of art_signs.js in black on a white square; photos of 31 Dec) and the roughcast of its walls.
+(function (L) {
+  'use strict'; const { ART, SURF, canvas, toTex, relief, rnd, speck } = L.kitParts;
+  ART.t24_23_lift = (g, W, H) => { const P = (x, y) => [W * x, H * y]; g.fillStyle = '#1e1f23'; g.fillRect(0, 0, W, H); g.fillStyle = '#eceef0'; g.beginPath(); [[.262, .08], [.432, .43], [.375, .52], [.308, .38], [.308, .92], [.216, .92], [.216, .38], [.149, .52], [.092, .43]].forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...P(...q))); g.fill();
+    const s = H * .77, x = W * .51, y = H * .1, r = s * .09; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + s, y, x + s, y + s, r); g.arcTo(x + s, y + s, x, y + s, r); g.arcTo(x, y + s, x, y, r); g.arcTo(x, y, x + s, y, r); g.fill(); ART.wheelchair(g, x + s * .08, y + s * .08, s * .84, '#1e1f23'); };
+  ART.t24_23_nopark = (g, W, H) => { g.fillStyle = '#c8323a'; g.fillRect(0, 0, W, H); g.fillStyle = '#f4f2ee'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${H * .5}px Arial, sans-serif`; g.fillText('NO', W / 2, H * .27, W * .5); g.fillText('PARKING', W / 2, H * .75, W * .94); };
+  // roughcast thrown with the trowel: flakes of 3 to 8 cm, each with a raised upper edge, tinted by the wall colour
+  SURF.t24_23_rough = () => { const N = 1024, c = canvas(N, N), h = canvas(N, N), g = c.getContext('2d'), q = h.getContext('2d'), r = rnd(52); g.fillStyle = '#e4e4e4'; g.fillRect(0, 0, N, N); q.fillStyle = '#777'; q.fillRect(0, 0, N, N);
+    for (let i = 0; i < 1500; i++) { const x = r() * N, y = r() * N, a = 14 + r() * 26, b = 6 + r() * 11, t = -.35 + r() * .7, z = 120 + r() * 100 | 0, d = [0, x < 50 ? N : x > N - 50 ? -N : 0], e = [0, y < 50 ? N : y > N - 50 ? -N : 0];
+      for (const dx of new Set(d)) for (const dy of new Set(e)) { const X = x + dx, Y = y + dy, G = q.createLinearGradient(X, Y - b, X, Y + b); G.addColorStop(0, `rgba(${z},${z},${z},.15)`); G.addColorStop(.7, `rgba(${z},${z},${z},.95)`); G.addColorStop(1, `rgba(${z - 20},${z - 20},${z - 20},1)`); q.fillStyle = G; q.beginPath(); q.ellipse(X, Y, a, b, t, 0, 7); q.fill();
+        g.strokeStyle = 'rgba(0,0,0,.075)'; g.lineWidth = 3; g.beginPath(); g.ellipse(X, Y + 1.5, a, b, t, .35, 2.8); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.ellipse(X, Y, a, b, t, 3.5, 5.9); g.stroke(); } }
+    speck(g, N, N, 9000, .08, r, 90, 255); return { map: toTex(c, true), normalMap: relief(h, 1.5), size: [1.7, 1.7], rough: .94 }; };
+})(window.L3);
+
+})(); } catch (e) { bad.push('art_24_23_house.js: ' + (e && e.message || e)); }
 /*== art_24_23_leaves.js ==*/try { (function () {
 // Leaves mural beside the cafe, 24_23 (logo director, 29 Dec): traced from 8qxbx (16 m); behind the umbrella, the posts and the stools it stays plain; the two wheels and the leaf outline are fine lines drawn after the photo
 (function (L) {

@@ -62,4 +62,13 @@
 })(window.L3);
 
 })(); } catch (e) { bad.push('art_26_24_pier.js: ' + (e && e.message || e)); }
+/*== art_26_24_redscrawl.js ==*/try { (function () {
+// Thin faint red scrawl at the lower right end of the white field under ANIMAL HOUSE, .6 x .6 m, wall u 5.46-6.06, v .95-1.55 (request 454; freehand after 3wC0 and jKot, only the main strokes can be made out)
+(function (L) {
+  'use strict'; const { ART } = L.kitParts;
+  const S = ['M40 430Q30 330 45 292Q90 262 170 258T300 235', 'M282 325L300 70Q318 120 335 215Q342 150 352 110Q362 170 372 248Q400 170 430 78Q412 160 402 232', 'M400 270Q470 288 572 300', 'M40 448Q130 462 200 446Q250 400 310 380Q420 352 512 358Q500 398 440 402T340 412', 'M222 422Q290 470 340 502T424 572'];
+  ART.t26_24_redscrawl = (g, W, H) => { g.clearRect(0, 0, W, H); g.save(); g.scale(W / 600, H / 600); g.lineCap = g.lineJoin = 'round'; for (const t of S) { const p = new Path2D(t); for (const [w, a] of [[17, .12], [9, .3]]) { g.strokeStyle = `rgba(166,62,92,${a})`; g.lineWidth = w; g.stroke(p); } } g.restore(); };
+})(window.L3);
+
+})(); } catch (e) { bad.push('art_26_24_redscrawl.js: ' + (e && e.message || e)); }
 if (bad.length) throw new Error(bad.join('; ')); })();
