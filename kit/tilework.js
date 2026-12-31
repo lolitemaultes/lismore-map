@@ -61,7 +61,8 @@
     // bridge decks and raised paths: `walk` names the materials you can stand on, `rails` the barriers and fences that hold you
     for (const b of spec.buildings) {
       for (const r of b.rails || []) if (r.length === 8) span(Math.min(r[0], r[2]) - .5, Math.min(r[1], r[3]) - .5, Math.max(r[0], r[2]) + .5, Math.max(r[1], r[3]) + .5, q => q.w.push(r)); else seg([r[0], r[1]], [r[2], r[3]], r[4], r[5]);      // 8 numbers: a house side of the neighbour tile, one way (tools/borderwalls.py)
-      if (b.walk) for (const r of b.roofs || []) if (r.tris && b.walk.includes(r.m)) for (const t of r.tris) { const [p, q, o] = t, ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = o[0] - p[0], vy = o[1] - p[1], vz = o[2] - p[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); if (l < 1e-4 || Math.abs(ny) / l < .7) continue;
+      const floors = b.decks ? [{ tris: b.decks }] : b.walk ? (b.roofs || []).filter(r => r.tris && b.walk.includes(r.m)) : [];      // decks: what a neighbour block builds in this square (tools/borderwalls.py, W244)
+      for (const r of floors) for (const t of r.tris) { const [p, q, o] = t, ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = o[0] - p[0], vy = o[1] - p[1], vz = o[2] - p[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); if (l < 1e-4 || Math.abs(ny) / l < .7) continue;
         const d = [p[0], p[2], q[0], q[2], o[0], o[2], p[1], -nx / ny, -nz / ny]; span(Math.min(p[0], q[0], o[0]) - .03, Math.min(p[2], q[2], o[2]) - .03, Math.max(p[0], q[0], o[0]) + .03, Math.max(p[2], q[2], o[2]) + .03, g => (g.d = g.d || []).push(d)); }
     }
     return { c, w, h, G, H: { x0: H.x0, z0: H.z0, s: H.s, w: H.w, h: H.h, v: Float32Array.from(H.v) } };
